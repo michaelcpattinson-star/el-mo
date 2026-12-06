@@ -1,0 +1,56 @@
+-- RLS isolation test. Run against a database with the migrations applied:
+--   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql
+-- Everything runs in a transaction that is rolled back.
+begin;
+
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-00000000000a'),
+  ('00000000-0000-0000-0000-00000000000b'),
+  ('00000000-0000-0000-0000-0000000000ad');
+
+insert into business (id, name, town) values
+  ('10000000-0000-0000-0000-00000000000a', 'Clinic A', 'Harrogate'),
+  ('10000000-0000-0000-0000-00000000000b', 'Clinic B', 'Leeds');
+insert into client (id, business_id) values
+  ('20000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000a'),
+  ('20000000-0000-0000-0000-00000000000b', '10000000-0000-0000-0000-00000000000b');
+insert into client_user (client_id, auth_user_id, email) values
+  ('20000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000a', 'a@example.com'),
+  ('20000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000b', 'b@example.com');
+insert into run (id, business_id, type) values
+  ('30000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-00000000000a', 'weekly'),
+  ('30000000-0000-0000-0000-00000000000f', '10000000-0000-0000-0000-00000000000a', 'free_check'),
+  ('30000000-0000-0000-0000-00000000000b', '10000000-0000-0000-0000-00000000000b', 'weekly');
+insert into lead (business_id, email) values ('10000000-0000-0000-0000-00000000000a', 'prospect@example.com');
+
+-- Client A
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+select set_config('request.jwt.claims', '{"app_metadata":{}}', true);
+do $$ begin
+  assert (select count(*) from business) = 1, 'client A should see exactly 1 business';
+  assert (select name from business) = 'Clinic A', 'client A should see only Clinic A';
+  assert (select count(*) from client) = 1, 'client A should see 1 client row';
+  assert (select count(*) from run) = 1, 'client A should see only its weekly run, not free checks or B';
+  assert (select count(*) from lead) = 0, 'clients must not see leads';
+end $$;
+do $$ begin
+  begin
+    insert into fix_log (client_id, title) values ('20000000-0000-0000-0000-00000000000a', 'x');
+    raise exception 'client A should not be able to write fix_log';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Admin
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ad', true);
+select set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', true);
+do $$ begin
+  assert (select count(*) from business) = 2, 'admin should see all businesses';
+  assert (select count(*) from run) = 3, 'admin should see all runs';
+  assert (select count(*) from lead) = 1, 'admin should see leads';
+end $$;
+
+reset role;
+select 'RLS tests passed' as result;
+rollback;
