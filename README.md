@@ -1,4 +1,6 @@
-# El Mo (working name)
+# AskedFor
+
+(Repository and internal ids keep the old working name `el-mo`.)
 
 A done-for-you AI search visibility service for independent UK dental and aesthetics clinics. Prospects run a free check to see whether ChatGPT, Gemini and Perplexity recommend them; paying clients get weekly tracking and fixes.
 

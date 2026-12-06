@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Does ChatGPT recommend your clinic?",
+  title: { default: "Does ChatGPT recommend your clinic? | AskedFor", template: "%s | AskedFor" },
   description: "Free AI visibility check for UK dental and aesthetics clinics.",
 };
 

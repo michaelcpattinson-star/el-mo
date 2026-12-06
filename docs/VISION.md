@@ -1,6 +1,6 @@
 # Vision
 
-Working name: El Mo (placeholder, brand TBC)
+Brand: AskedFor (chosen by Michael on 6 December 2026; replaces the working name El Mo)
 
 ## One-liner
 We get UK local service businesses recommended by ChatGPT, Gemini and Google's AI answers when someone nearby asks "who's the best X near me", and we prove it with a monthly report.

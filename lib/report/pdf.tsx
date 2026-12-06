@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
+import { company } from "@/lib/company";
 import type { AuditResult } from "@/lib/audit/types";
 import { ENGINE_LABELS, type CheckResult } from "@/lib/checks/result";
 import { ENGINE_IDS } from "@/lib/engines/types";
@@ -22,7 +23,7 @@ export function ReportDocument({ result, audit, date }: { result: CheckResult; a
   return (
     <Document title={`AI visibility report: ${result.business.name}`}>
       <Page size="A4" style={s.page}>
-        <Text style={s.muted}>AI visibility report · {date}</Text>
+        <Text style={s.muted}>{company().BRAND_NAME} · AI visibility report · {date}</Text>
         <Text style={s.h1}>
           {result.business.name}, {result.business.town}
         </Text>

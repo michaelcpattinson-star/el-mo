@@ -9,7 +9,7 @@ const val = (key: string, fallback: string) => {
 
 export function company() {
   return {
-    BRAND_NAME: val("BRAND_NAME", "El Mo"),
+    BRAND_NAME: val("BRAND_NAME", "AskedFor"),
     COMPANY_NAME: val("COMPANY_NAME", "[COMPANY NAME LTD]"),
     COMPANY_NUMBER: val("COMPANY_NUMBER", "[COMPANY NUMBER]"),
     COMPANY_ADDRESS: val("COMPANY_ADDRESS", "[REGISTERED ADDRESS]"),

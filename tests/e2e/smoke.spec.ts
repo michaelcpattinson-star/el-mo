@@ -4,6 +4,8 @@ test("landing page shows the core question", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Does ChatGPT recommend your clinic?");
   await expect(page.getByRole("button", { name: "Check my AI visibility" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "AskedFor" })).toBeVisible();
+  await expect(page).toHaveTitle("Does ChatGPT recommend your clinic? | AskedFor");
 });
 
 for (const area of ["/app", "/app/fixes", "/admin", "/admin/clients"]) {
