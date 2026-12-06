@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("landing page shows the core question", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Does ChatGPT recommend your clinic?");
+  await expect(page.getByRole("button", { name: "Check my AI visibility" })).toBeVisible();
 });
 
 test("client and admin areas render", async ({ page }) => {
