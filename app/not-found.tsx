@@ -7,7 +7,7 @@ export default function NotFound() {
       <p className="mt-2 text-muted-foreground">That link may have expired or been mistyped.</p>
       <Link
         href="/"
-        className="mt-6 inline-block rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+        className="mt-6 inline-block bg-primary px-4 py-2 font-semibold text-primary-foreground"
       >
         Check your clinic&apos;s AI visibility
       </Link>

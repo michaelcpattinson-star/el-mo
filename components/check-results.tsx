@@ -55,7 +55,7 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
     <div className="space-y-8">
       <header>
         <p className="text-sm text-muted-foreground">AI visibility check</p>
-        <h1 className="text-3xl font-bold">
+        <h1 className="text-3xl sm:text-4xl">
           {business.name}, {business.town}
         </h1>
       </header>
@@ -70,14 +70,14 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
       {result.done && summary && (
         <>
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-card border border-border p-6 text-center">
+            <div className="rounded-card border border-foreground/30 bg-background p-6 text-center">
               <p className="text-sm text-muted-foreground">Visibility score</p>
-              <p className="text-6xl font-bold" data-testid="score">
+              <p className="font-serif text-7xl font-semibold text-primary" data-testid="score">
                 {Math.round(summary.score)}
               </p>
               <p className="text-sm text-muted-foreground">out of 100</p>
             </div>
-            <div className="rounded-card border border-border p-6">
+            <div className="rounded-card border border-foreground/30 bg-background p-6">
               <p className="text-lg font-semibold" data-testid="mentioned">
                 Mentioned in {summary.mentionedIn} of {summary.answersOk} answers
               </p>
@@ -142,7 +142,7 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
 
 function Progress({ result }: { result: CheckResult }) {
   return (
-    <section aria-live="polite" className="rounded-card border border-border p-6">
+    <section aria-live="polite" className="rounded-card border border-foreground/30 bg-background p-6">
       <p className="font-medium">Asking ChatGPT, Gemini and Perplexity the questions your patients ask…</p>
       <ul className="mt-4 space-y-3">
         {ENGINE_IDS.map((e) => {

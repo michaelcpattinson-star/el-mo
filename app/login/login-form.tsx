@@ -14,8 +14,8 @@ export function LoginForm({ next }: { next: string }) {
       <label htmlFor="email" className="block text-sm font-medium">
         Email address
       </label>
-      <input id="email" name="email" type="email" required className="w-full rounded-lg border border-border px-3 py-2" />
-      <button type="submit" disabled={pending} className="w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-60">
+      <input id="email" name="email" type="email" required className="w-full rounded-[3px] border border-foreground/35 bg-white px-3 py-2" />
+      <button type="submit" disabled={pending} className="w-full bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-60">
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>
       {state.error && (
