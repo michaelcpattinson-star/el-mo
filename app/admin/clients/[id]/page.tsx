@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { dateUK, pounds } from "@/components/admin/nav";
@@ -50,6 +51,12 @@ async function Client({ params }: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className={box}>
+          <h2 className="font-semibold">Fix templates</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Schema, FAQ page, review requests and profile text, filled in for this clinic.</p>
+          <Link href={`/admin/clients/${id}/library`} className={`${btn} mt-2 inline-block`}>Open fix templates</Link>
         </section>
 
         <section className={box}>
