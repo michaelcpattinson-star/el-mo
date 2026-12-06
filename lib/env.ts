@@ -31,6 +31,14 @@ const base = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
+  // Engine models and estimated cost per call (pence). Prices change: check before launch.
+  OPENAI_MODEL: z.string().default("gpt-6.2-astra"),
+  GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
+  ANALYSIS_MODEL: z.string().default("claude-haiku-5-5"),
+  OPENAI_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
+
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),
 });

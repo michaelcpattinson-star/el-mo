@@ -1,0 +1,10 @@
+{
+  "model": "sonar",
+  "output": [
+    { "type": "search_results", "results": [
+      { "id": "1", "url": "https://oakwoodsmile.co.uk", "title": "Oakwood Smile Clinic" },
+      { "id": "2", "url": "https://www.nhs.uk/service-search", "title": "Find a dentist - NHS" }
+    ] },
+    { "type": "message", "content": [{ "type": "output_text", "text": "Oakwood Smile Clinic and Riverside Dental are frequently recommended in Harrogate.", "annotations": [] }] }
+  ]
+}

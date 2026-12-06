@@ -1,0 +1,85 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { z } from "zod";
+
+/** A business named in an AI answer, in the order it appears. */
+export interface NamedBusiness {
+  name: string;
+  position: number;
+  url: string | null;
+}
+
+export interface Extractor {
+  extract(answerText: string, citations: { url: string; title?: string }[]): Promise<NamedBusiness[]>;
+}
+
+export const ExtractionSchema = z.object({
+  businesses: z.array(
+    z.object({
+      name: z.string().describe("The business name exactly as written in the answer"),
+      url: z.string().nullable().describe("A website URL given for this business in the answer or sources, else null"),
+    }),
+  ),
+});
+
+const SYSTEM = `You read an answer an AI assistant gave to someone looking for a local business, and list every specific business it names (clinics, practices, shops, firms).
+
+Rules:
+- List them in the order they first appear in the answer.
+- Use the name as written in the answer. Do not invent or correct names.
+- Do not list directories, review sites, publishers or platforms (e.g. NHS website, Google, Yell, Treatwell, Doctify, Tripadvisor) unless the answer recommends them as the provider.
+- Do not list people's names on their own unless the answer presents them as the business (e.g. "Dr Jane Smith Aesthetics").
+- If a source URL clearly belongs to a listed business, give it as url. Otherwise url is null.
+- If no business is named, return an empty list.`;
+
+/** Claude-based extractor with structured output. */
+export function createClaudeExtractor(opts: { model: string; client?: Anthropic }): Extractor {
+  const client = opts.client ?? new Anthropic();
+  return {
+    async extract(answerText, citations) {
+      const sources = citations.length
+        ? `\n\n<sources>\n${citations.map((c) => `- ${c.title ?? ""} ${c.url}`).join("\n")}\n</sources>`
+        : "";
+      const response = await client.messages.parse({
+        model: opts.model,
+        max_tokens: 4000,
+        output_config: { effort: "low", format: zodOutputFormat(ExtractionSchema) },
+        system: SYSTEM,
+        messages: [{ role: "user", content: `<answer>\n${answerText}\n</answer>${sources}` }],
+      });
+      if (response.stop_reason === "refusal") throw new Error("extraction refused");
+      if (!response.parsed_output) throw new Error(`extraction returned no parsable output (stop: ${response.stop_reason})`);
+      return toNamed(response.parsed_output.businesses);
+    },
+  };
+}
+
+function toNamed(items: { name: string; url: string | null }[]): NamedBusiness[] {
+  const seen = new Set<string>();
+  const out: NamedBusiness[] = [];
+  for (const item of items) {
+    const name = item.name.trim();
+    const key = name.toLowerCase();
+    if (!name || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name, position: out.length + 1, url: item.url });
+  }
+  return out;
+}
+
+/**
+ * Heuristic extractor for mock mode and tests: picks up bold names and numbered list items.
+ * Not used against real engines (too brittle for free text).
+ */
+export function createHeuristicExtractor(): Extractor {
+  return {
+    async extract(answerText) {
+      const names: string[] = [];
+      for (const m of answerText.matchAll(/\*\*([^*]{2,80})\*\*/g)) names.push(m[1]);
+      if (names.length === 0) {
+        for (const m of answerText.matchAll(/^\s*\d+[.)]\s+([^:\n–-]{2,80})/gm)) names.push(m[1]);
+      }
+      return toNamed(names.map((name) => ({ name: name.trim(), url: null })));
+    },
+  };
+}

@@ -1,0 +1,18 @@
+{
+  "model": "gpt-6.2-astra",
+  "output": [
+    { "type": "web_search_call", "id": "ws_1", "status": "completed", "action": { "type": "search", "query": "private dentist Harrogate" } },
+    {
+      "type": "message", "id": "msg_1", "status": "completed", "role": "assistant",
+      "content": [{
+        "type": "output_text",
+        "text": "Well-reviewed private dentists in Harrogate include:\n\n1. **Parkside Dental Care**: strong Google reviews for implants.\n2. **Harbour Dental**: popular for Invisalign.\n3. **Smile Dental Care Harrogate**: known for nervous patients.",
+        "annotations": [
+          { "type": "url_citation", "start_index": 55, "end_index": 76, "url": "https://parksidedental.co.uk/", "title": "Parkside Dental Care" },
+          { "type": "url_citation", "start_index": 120, "end_index": 134, "url": "https://www.harbourdental.co.uk/", "title": "Harbour Dental" },
+          { "type": "url_citation", "start_index": 200, "end_index": 210, "url": "https://parksidedental.co.uk/", "title": "Parkside Dental Care" }
+        ]
+      }]
+    }
+  ]
+}

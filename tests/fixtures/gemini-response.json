@@ -1,0 +1,14 @@
+{
+  "modelVersion": "gemini-3.8-flash-001",
+  "candidates": [{
+    "finishReason": "STOP",
+    "content": { "role": "model", "parts": [{ "text": "Popular private dentists in Harrogate are Harbour Dental and Oakwood Smile Clinic. " }, { "text": "Both offer Invisalign." }] },
+    "groundingMetadata": {
+      "webSearchQueries": ["private dentist Harrogate"],
+      "groundingChunks": [
+        { "web": { "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc", "title": "harbourdental.co.uk" } },
+        { "web": { "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/def", "title": "oakwoodsmile.co.uk" } }
+      ]
+    }
+  }]
+}
