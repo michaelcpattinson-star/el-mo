@@ -7,6 +7,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { inngest } from "@/inngest/client";
 import { track } from "@/lib/analytics-server";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
+import { BUDGET_HIT } from "@/inngest/ops";
 
 const STATUS = { bot_check_failed: 403, rate_limited: 429, busy: 503 } as const;
 
@@ -29,7 +30,14 @@ export async function POST(request: Request) {
       cacheDays: e.FREE_CHECK_CACHE_DAYS,
     },
   });
-  if (!result.ok) return Response.json({ error: result.message, code: result.code }, { status: STATUS[result.code] });
+  if (!result.ok) {
+    if (result.code === "busy") {
+      const day = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+      // One alert per day: Inngest drops events whose id it has already seen.
+      await inngest.send({ id: `budget-${day}`, name: BUDGET_HIT, data: { day } }).catch((err) => console.error("budget alert failed", err));
+    }
+    return Response.json({ error: result.message, code: result.code }, { status: STATUS[result.code] });
+  }
   await track("check_started", result.runId, { cached: result.cached });
   return Response.json({ runId: result.runId, cached: result.cached });
 }

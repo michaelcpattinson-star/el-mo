@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:rls": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql",
+    "test:rls": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql && psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f supabase/tests/retention_test.sql",
     "format": "prettier --write .",
     "inngest:dev": "inngest-cli dev -u http://localhost:3000/api/inngest",
     "db:start": "supabase start",
@@ -20,6 +20,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
     "@react-pdf/renderer": "^4.9.2",
+    "@sentry/nextjs": "11.23.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "inngest": "^4.27.0",

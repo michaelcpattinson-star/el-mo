@@ -141,3 +141,14 @@ export async function sendMonthlyReport(form: FormData) {
   revalidatePath("/admin/reports");
   redirect("/admin/reports?sent=1");
 }
+
+/** Erase a prospect on request (privacy notice: right to erasure). Irreversible, so the form needs a confirm tick. */
+export async function eraseLead(form: FormData) {
+  await requireAdmin();
+  const leadId = uuid.parse(form.get("leadId"));
+  if (form.get("confirm") !== "yes") throw new Error("Tick the box to confirm the deletion.");
+  const { error } = await serviceDb().rpc("erase_lead", { target_lead: leadId });
+  fail("erase lead", error);
+  revalidatePath("/admin");
+  redirect("/admin");
+}
