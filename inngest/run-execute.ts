@@ -4,6 +4,7 @@ import { serviceDb } from "@/lib/db/service";
 import { getEngines, ENGINE_IDS, type EngineId } from "@/lib/engines";
 import { env } from "@/lib/env";
 import { askAndAnalyse, batchFitsBudget, buildTasks, chunk, finalise, type AnswerRecord } from "@/lib/runs/execute";
+import { track } from "@/lib/analytics-server";
 import { inngest } from "./client";
 
 export const RUN_REQUESTED = "run/requested";
@@ -64,6 +65,15 @@ export const runExecute = inngest.createFunction(
 
     const outcome = finalise(records, tasks.length);
     await step.run("finish", () => repo.finishRun(runId, outcome));
+    await step.run("analytics", async () => {
+      const type = loaded.run.type;
+      const engines_ok = Object.values(outcome.byEngine).filter((s) => s && s.answersOk > 0).length;
+      const common = { status: outcome.status, run_type: type, score: Math.round(outcome.overall.score), mention_rate: outcome.overall.mentionRate };
+      // Prospects are tracked by run id (the free-check funnel); clients by business id.
+      const who = type === "free_check" ? runId : loaded.business.id;
+      await track(type === "free_check" ? "check_completed" : "weekly_run_completed", who, { ...common, engines_ok });
+      await track("api_cost_recorded", who, { run_type: type, status: outcome.status, cost_pence: outcome.costPence });
+    });
     return { runId, status: outcome.status, score: outcome.overall.score, costPence: outcome.costPence };
   },
 );

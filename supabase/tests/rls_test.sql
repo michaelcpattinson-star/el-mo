@@ -22,6 +22,10 @@ insert into run (id, business_id, type) values
   ('30000000-0000-0000-0000-00000000000f', '10000000-0000-0000-0000-00000000000a', 'free_check'),
   ('30000000-0000-0000-0000-00000000000b', '10000000-0000-0000-0000-00000000000b', 'weekly');
 insert into lead (business_id, email) values ('10000000-0000-0000-0000-00000000000a', 'prospect@example.com');
+insert into monthly_report (client_id, month, data, status) values
+  ('20000000-0000-0000-0000-00000000000a', '2026-11-01', '{}', 'sent'),
+  ('20000000-0000-0000-0000-00000000000a', '2026-12-01', '{}', 'draft'),
+  ('20000000-0000-0000-0000-00000000000b', '2026-11-01', '{}', 'sent');
 
 -- Client A
 set local role authenticated;
@@ -36,6 +40,7 @@ do $$ begin
   assert (select count(*) from lead_overview) = 0, 'clients must not see leads through the view';
   assert (select count(*) from client_overview) = 1, 'client A should see only its own overview row';
   assert (select count(*) from check_request) = 0, 'clients must not see check requests';
+  assert (select count(*) from monthly_report) = 1, 'client A should see only its own sent monthly report';
 end $$;
 do $$ begin
   begin
@@ -54,6 +59,7 @@ do $$ begin
   assert (select count(*) from lead) = 1, 'admin should see leads';
   assert (select count(*) from lead_overview) = 1, 'admin should see leads through the view';
   assert (select count(*) from client_overview) = 2, 'admin should see all clients';
+  assert (select count(*) from monthly_report) = 3, 'admin should see all monthly reports, drafts included';
 end $$;
 
 reset role;

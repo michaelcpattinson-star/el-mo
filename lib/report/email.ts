@@ -1,6 +1,6 @@
 import type { CheckResult } from "@/lib/checks/result";
 import type { Fix } from "@/lib/audit/types";
-import { escapeHtml } from "@/lib/email/resend";
+import { escapeHtml } from "@/lib/html";
 
 /** The report email. Plain and short: the full report is behind the link and in the PDF. */
 export function reportEmail(opts: { result: CheckResult; fixes: Fix[]; reportUrl: string; bookingUrl: string }) {

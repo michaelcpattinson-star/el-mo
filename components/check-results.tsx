@@ -100,11 +100,11 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
               <h2 className="text-xl font-semibold">Recommended instead of you</h2>
               <ol className="mt-3 space-y-2" data-testid="competitors">
                 {result.competitors.map((c, i) => (
-                  <li key={c.name} className="flex justify-between rounded-card bg-muted px-4 py-3">
+                  <li key={c.name} className="flex items-baseline justify-between gap-3 rounded-card bg-muted px-4 py-3">
                     <span>
                       {i + 1}. {c.name}
                     </span>
-                    <span className="text-sm text-muted-foreground">named in {c.mentions} answers</span>
+                    <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">named in {c.mentions} answers</span>
                   </li>
                 ))}
               </ol>

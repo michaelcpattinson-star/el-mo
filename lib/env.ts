@@ -41,11 +41,24 @@ const base = z.object({
 
   APP_URL: z.url().default("http://localhost:3000"),
   EMAIL_FROM: z.string().default("AI Visibility <reports@example.com>"),
+  /** Where admin notices go (monthly drafts ready, budget alerts). Optional in dev. */
+  ADMIN_EMAIL: z.email().optional(),
   BOOKING_URL: z.url().default("https://calendly.com/"),
   IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
   FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
+
+  /** Stripe. Without these the payment link and webhook are switched off. */
+  STRIPE_PRICE_STARTER: z.string().optional(),
+  STRIPE_PRICE_GROWTH: z.string().optional(),
+  /** Stripe Payment Links (one per plan, made in the Stripe dashboard). */
+  STRIPE_LINK_STARTER: z.url().optional(),
+  STRIPE_LINK_GROWTH: z.url().optional(),
+
+  /** PostHog project key. Events are sent from the server only, so no cookies are set. */
+  POSTHOG_KEY: z.string().optional(),
+  POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
 
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),

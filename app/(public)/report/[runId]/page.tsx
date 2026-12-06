@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuditPanel } from "@/components/audit-panel";
@@ -19,7 +20,7 @@ async function Report({ params }: { params: Promise<{ runId: string }> }) {
 export default function ReportPage({ params }: { params: Promise<{ runId: string }> }) {
   return (
     <section className="mx-auto max-w-3xl px-4 py-10">
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Report params={params} />
       </Suspense>
     </section>

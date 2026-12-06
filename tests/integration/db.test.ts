@@ -69,4 +69,61 @@ describe.skipIf(!enabled)("database integration", async () => {
     const snapshots = await db.from("score_snapshot").select("engine").eq("run_id", runId);
     expect(snapshots.data).toHaveLength(4);
   });
+
+  it("drafts a monthly report once and marks it sent", async () => {
+    const { draftMonthlyReport, loadMonthlyReport, markMonthlySent } = await import("@/lib/db/monthly-store");
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const biz = await db.from("business").insert({ name: `Monthly Clinic ${suffix}`, town: "Leeds" }).select("id").single();
+    const client = await db.from("client").insert({ business_id: biz.data!.id }).select("id").single();
+    const clientId = client.data!.id as string;
+    const user = await db.auth.admin.createUser({ email: `m-${suffix}@example.com`, email_confirm: true });
+    expect(user.error).toBeNull();
+    expect((await db.from("client_user").insert({ client_id: clientId, auth_user_id: user.data.user!.id, email: `m-${suffix}@example.com` })).error).toBeNull();
+    const runs = [
+      { at: "2026-10-26T04:00:00Z", rate: 0.2, score: 18 },
+      { at: "2026-11-16T04:00:00Z", rate: 0.32, score: 27 },
+    ];
+    for (const r of runs) {
+      const run = await db.from("run").insert({ business_id: biz.data!.id, type: "weekly", status: "completed", finished_at: r.at }).select("id").single();
+      await db.from("score_snapshot").insert({ run_id: run.data!.id, engine: null, mention_rate: r.rate, score: r.score, answers_ok: 75, answers_total: 75 });
+    }
+    await db.from("fix_log").insert({ client_id: clientId, template_key: "faq_page", title: "Published FAQ page", done_at: "2026-11-10T10:00:00Z" });
+
+    const id = await draftMonthlyReport(db, clientId, "2026-11-01");
+    expect(await draftMonthlyReport(db, clientId, "2026-11-01")).toBe(id);
+    const report = await loadMonthlyReport(db, id);
+    expect(report?.status).toBe("draft");
+    expect(report?.recipients).toEqual([`m-${suffix}@example.com`]);
+    expect(report?.data.current?.mentionRate).toBeCloseTo(0.32);
+    expect(report?.data.previous?.score).toBeCloseTo(18);
+    expect(report?.data.fixes).toEqual(["Published FAQ page"]);
+    expect(report?.actions.length).toBeGreaterThan(0);
+
+    await markMonthlySent(db, id);
+    expect((await loadMonthlyReport(db, id))?.status).toBe("sent");
+  });
+
+  it("turns a paying lead into a client once, with prompts and Stripe linked", async () => {
+    const { createClientFromLead, createTrackingRun } = await import("@/lib/clients/onboard");
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const biz = await db.from("business").insert({ name: `Paying Clinic ${suffix}`, town: "York" }).select("id").single();
+    const lead = await db.from("lead").insert({ business_id: biz.data!.id, email: `p-${suffix}@example.com` }).select("id").single();
+    const leadId = lead.data!.id as string;
+
+    const first = await createClientFromLead(db, { leadId, plan: "growth", stripeCustomerId: `cus_${suffix}` });
+    expect(first.created).toBe(true);
+    expect(first.email).toBe(`p-${suffix}@example.com`);
+    const again = await createClientFromLead(db, { leadId, plan: "growth", stripeCustomerId: `cus_${suffix}` });
+    expect(again).toEqual({ ...first, created: false });
+
+    const client = await db.from("client").select("plan, status, stripe_customer_id").eq("id", first.clientId).single();
+    expect(client.data).toEqual({ plan: "growth", status: "active", stripe_customer_id: `cus_${suffix}` });
+    const prompts = await db.from("prompt").select("template_text").eq("client_id", first.clientId);
+    expect(prompts.data!.length).toBeGreaterThan(0);
+    expect(prompts.data!.every((p) => p.template_text.includes("York"))).toBe(true);
+    expect((await db.from("lead").select("status").eq("id", leadId).single()).data?.status).toBe("won");
+
+    const runId = await createTrackingRun(db, biz.data!.id);
+    expect((await db.from("run").select("type").eq("id", runId).single()).data?.type).toBe("baseline");
+  });
 });

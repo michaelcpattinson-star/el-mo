@@ -144,11 +144,11 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
               </li>
             ))}
           </ul>
-          <button type="button" disabled={step === "submitting"} onClick={() => start(manualCandidate())} className="text-sm text-primary underline disabled:opacity-50">
+          <button type="button" disabled={step === "submitting"} onClick={() => start(manualCandidate())} className="min-h-11 py-2 text-left text-sm text-primary underline disabled:opacity-50">
             {candidates.length ? "None of these. Use the details I typed" : `Run the check for ${name}, ${town}`}
           </button>
           <div>
-            <button type="button" onClick={() => setStep("form")} className="text-sm text-muted-foreground underline">
+            <button type="button" onClick={() => setStep("form")} className="min-h-11 py-2 text-sm text-muted-foreground underline">
               Back
             </button>
           </div>
