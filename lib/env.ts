@@ -41,6 +41,8 @@ const base = z.object({
 
   APP_URL: z.url().default("http://localhost:3000"),
   EMAIL_FROM: z.string().default("AI Visibility <reports@example.com>"),
+  /** Where admin notices go (monthly drafts ready, budget alerts). Optional in dev. */
+  ADMIN_EMAIL: z.email().optional(),
   BOOKING_URL: z.url().default("https://calendly.com/"),
   IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),

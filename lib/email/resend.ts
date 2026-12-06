@@ -35,6 +35,4 @@ export async function sendEmail(cfg: { apiKey?: string; from: string }, input: E
   return { id: json.id ?? null };
 }
 
-export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
+export { escapeHtml } from "@/lib/html";

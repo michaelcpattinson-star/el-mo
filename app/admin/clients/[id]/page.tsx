@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { dateUK, pounds } from "@/components/admin/nav";
 import { FIX_TEMPLATES } from "@/lib/fix-templates";
 import { requireAdmin } from "@/lib/supabase/server";
-import { addFix, inviteClientUser, startRun, updateCompetitors, updatePrompts } from "../../actions";
+import { addFix, draftMonthlyNow, inviteClientUser, startRun, updateCompetitors, updatePrompts } from "../../actions";
 
 const box = "rounded-card border border-border p-4";
 const btn = "rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground";
@@ -50,6 +50,15 @@ async function Client({ params }: { params: Promise<{ id: string }> }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className={box}>
+          <h2 className="font-semibold">Monthly report</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Drafted automatically on the 1st. Make last month&apos;s now if you need it sooner.</p>
+          <form action={draftMonthlyNow} className="mt-2">
+            <input type="hidden" name="clientId" value={id} />
+            <button className={btn}>Draft last month&apos;s report</button>
+          </form>
         </section>
 
         <section className={box}>

@@ -12,6 +12,9 @@ import { renderPrompt } from "@/lib/runs/execute";
 import { requireAdmin } from "@/lib/supabase/server";
 import { inngest } from "@/inngest/client";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
+import { MONTHLY_SEND } from "@/inngest/monthly-report";
+import { draftMonthlyReport } from "@/lib/db/monthly-store";
+import { previousMonth } from "@/lib/monthly/report";
 
 const uuid = z.uuid();
 const fail = (what: string, err: { message: string } | null) => {
@@ -133,4 +136,40 @@ export async function inviteClientUser(form: FormData) {
   fail("invite user", invited.error);
   fail("link user", (await svc.from("client_user").insert({ client_id: clientId, auth_user_id: invited.data.user!.id, email })).error);
   revalidatePath(`/admin/clients/${clientId}`);
+}
+
+/** Draft last month's report for one client now, instead of waiting for the 1st. */
+export async function draftMonthlyNow(form: FormData) {
+  const { db } = await requireAdmin();
+  const clientId = uuid.parse(form.get("clientId"));
+  const id = await draftMonthlyReport(db, clientId, previousMonth(new Date()));
+  redirect(`/admin/reports/${id}`);
+}
+
+const ReportEdit = z.object({
+  id: uuid,
+  intro: z.string().max(3000),
+  actions: z.string().max(3000),
+});
+
+async function saveReport(form: FormData) {
+  const { db } = await requireAdmin();
+  const r = ReportEdit.parse({ id: form.get("id"), intro: form.get("intro") ?? "", actions: form.get("actions") ?? "" });
+  const actions = r.actions.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 3);
+  const res = await db.from("monthly_report").update({ intro: r.intro.trim(), actions }).eq("id", r.id).eq("status", "draft").select("id");
+  fail("save report", res.error);
+  if (!res.data?.length) throw new Error("This report has already been sent.");
+  return r.id;
+}
+
+export async function saveMonthlyReport(form: FormData) {
+  const id = await saveReport(form);
+  revalidatePath(`/admin/reports/${id}`);
+}
+
+export async function sendMonthlyReport(form: FormData) {
+  const id = await saveReport(form);
+  await inngest.send({ name: MONTHLY_SEND, data: { reportId: id } });
+  revalidatePath("/admin/reports");
+  redirect("/admin/reports?sent=1");
 }

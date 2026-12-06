@@ -5,6 +5,7 @@ export function AdminNav() {
     <nav className="mb-6 flex gap-4 text-sm">
       <Link href="/admin" className="font-medium hover:text-primary">Leads</Link>
       <Link href="/admin/clients" className="font-medium hover:text-primary">Clients</Link>
+      <Link href="/admin/reports" className="font-medium hover:text-primary">Monthly reports</Link>
     </nav>
   );
 }

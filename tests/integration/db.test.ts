@@ -69,4 +69,37 @@ describe.skipIf(!enabled)("database integration", async () => {
     const snapshots = await db.from("score_snapshot").select("engine").eq("run_id", runId);
     expect(snapshots.data).toHaveLength(4);
   });
+
+  it("drafts a monthly report once and marks it sent", async () => {
+    const { draftMonthlyReport, loadMonthlyReport, markMonthlySent } = await import("@/lib/db/monthly-store");
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const biz = await db.from("business").insert({ name: `Monthly Clinic ${suffix}`, town: "Leeds" }).select("id").single();
+    const client = await db.from("client").insert({ business_id: biz.data!.id }).select("id").single();
+    const clientId = client.data!.id as string;
+    const user = await db.auth.admin.createUser({ email: `m-${suffix}@example.com`, email_confirm: true });
+    expect(user.error).toBeNull();
+    expect((await db.from("client_user").insert({ client_id: clientId, auth_user_id: user.data.user!.id, email: `m-${suffix}@example.com` })).error).toBeNull();
+    const runs = [
+      { at: "2026-10-26T04:00:00Z", rate: 0.2, score: 18 },
+      { at: "2026-11-16T04:00:00Z", rate: 0.32, score: 27 },
+    ];
+    for (const r of runs) {
+      const run = await db.from("run").insert({ business_id: biz.data!.id, type: "weekly", status: "completed", finished_at: r.at }).select("id").single();
+      await db.from("score_snapshot").insert({ run_id: run.data!.id, engine: null, mention_rate: r.rate, score: r.score, answers_ok: 75, answers_total: 75 });
+    }
+    await db.from("fix_log").insert({ client_id: clientId, template_key: "faq_page", title: "Published FAQ page", done_at: "2026-11-10T10:00:00Z" });
+
+    const id = await draftMonthlyReport(db, clientId, "2026-11-01");
+    expect(await draftMonthlyReport(db, clientId, "2026-11-01")).toBe(id);
+    const report = await loadMonthlyReport(db, id);
+    expect(report?.status).toBe("draft");
+    expect(report?.recipients).toEqual([`m-${suffix}@example.com`]);
+    expect(report?.data.current?.mentionRate).toBeCloseTo(0.32);
+    expect(report?.data.previous?.score).toBeCloseTo(18);
+    expect(report?.data.fixes).toEqual(["Published FAQ page"]);
+    expect(report?.actions.length).toBeGreaterThan(0);
+
+    await markMonthlySent(db, id);
+    expect((await loadMonthlyReport(db, id))?.status).toBe("sent");
+  });
 });
