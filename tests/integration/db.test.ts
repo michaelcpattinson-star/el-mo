@@ -126,4 +126,26 @@ describe.skipIf(!enabled)("database integration", async () => {
     const runId = await createTrackingRun(db, biz.data!.id);
     expect((await db.from("run").select("type").eq("id", runId).single()).data?.type).toBe("baseline");
   });
+
+  it("rate limits per IP and kind", async () => {
+    const { underLimit } = await import("@/lib/db/rate-limit");
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const ip = `rl-${suffix}`;
+    expect(await underLimit(db, ip, "places", 2, 60_000)).toBe(true);
+    expect(await underLimit(db, ip, "places", 2, 60_000)).toBe(true);
+    expect(await underLimit(db, ip, "places", 2, 60_000)).toBe(false);
+    expect(await underLimit(db, ip, "other", 2, 60_000)).toBe(true);
+  });
+
+  it("purges and erases through the SQL functions", async () => {
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const purge = await db.rpc("purge_expired_data");
+    expect(purge.error).toBeNull();
+    const biz = await db.from("business").insert({ name: `Erase Clinic ${suffix}`, town: "Hull" }).select("id").single();
+    const lead = await db.from("lead").insert({ business_id: biz.data!.id, email: `e-${suffix}@example.com` }).select("id").single();
+    const erased = await db.rpc("erase_lead", { target_lead: lead.data!.id });
+    expect(erased.error).toBeNull();
+    expect(erased.data).toBe(true);
+    expect((await db.from("business").select("id").eq("id", biz.data!.id)).data).toEqual([]);
+  });
 });

@@ -1,6 +1,17 @@
 -- Data retention and deletion, matching the privacy notice.
 -- Called by the service role only (daily Inngest job and admin deletion).
 
+-- Generic per-IP rate limiting for endpoints that cost money (e.g. Google Places lookups).
+create table api_hit (
+  id         bigint generated always as identity primary key,
+  ip_hash    text not null,
+  kind       text not null,
+  created_at timestamptz not null default now()
+);
+create index api_hit_lookup_idx on api_hit (ip_hash, kind, created_at desc);
+alter table api_hit enable row level security;
+create policy admin_all on api_hit for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 -- Daily purge. Returns how many rows of each kind were removed.
 create or replace function public.purge_expired_data(now_at timestamptz default now())
 returns table (check_requests int, leads int, businesses int, free_check_runs int)
@@ -11,6 +22,7 @@ begin
   -- Hashed IPs: 30 days.
   delete from check_request where created_at < now_at - interval '30 days';
   get diagnostics n_requests = row_count;
+  delete from api_hit where created_at < now_at - interval '30 days';
 
   -- Lead emails: 24 months after the report was asked for, unless they became a client.
   delete from lead l

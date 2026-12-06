@@ -61,7 +61,7 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
   - Depends on: T1.11
 - [x] **T1.13** Results view: score, "mentioned in X of 30", top 3 competitors, one quoted answer, failed-engine notice `[effort: M]` `[feature: F1]`
   - Depends on: T1.12
-- [~] **T1.14** Global daily spend cap for free checks, with an alert email to Michael `[effort: S]` `[feature: F1]`
+- [x] **T1.14** Global daily spend cap for free checks, with an alert email to Michael `[effort: S]` `[feature: F1]`
   - Note: daily cap enforced (free checks refused once FREE_CHECK_DAILY_BUDGET_PENCE is spent). Alert email to Michael moved to T3.3 monitoring.
   - Depends on: T1.11
 
@@ -116,11 +116,11 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
 - [x] **T2.6** Fix template library for dental and aesthetics (FAQ page, schema snippet, review request email) `[effort: M]` `[feature: F7]`
 
 ## Phase 3: Launch
-- [ ] **T3.1** Privacy notice, terms, cookie notice; data deletion process `[effort: M]` `[feature: legal]`
+- [x] **T3.1** Privacy notice, terms, cookie notice; data deletion process `[effort: M]` `[feature: legal]`
 - [ ] **T3.2** Production set-up: Vercel project, Supabase London project, Inngest Cloud, domain, env vars `[effort: M]` `[feature: infra]`
   - Depends on: brand name and domain (Blocked list)
-- [ ] **T3.3** Sentry and daily spend/failure email to Michael `[effort: S]` `[feature: infra]`
-- [ ] **T3.4** Full QA run (oop-tester, 6 layers) and fix Critical/High issues `[effort: L]` `[feature: QA]`
+- [x] **T3.3** Sentry and daily spend/failure email to Michael `[effort: S]` `[feature: infra]`
+- [x] **T3.4** Full QA run (oop-tester, 6 layers) and fix Critical/High issues `[effort: L]` `[feature: QA]`
 - [ ] **T3.5** Run 20 real free checks on real UK clinics as a soft launch; tune prompts and matcher `[effort: M]` `[feature: F1]`
 
 ## Blocked / Needs Decision
@@ -136,6 +136,7 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
 - Adopt shadcn/ui components when the registry is reachable (init was blocked from the build environment; plain Tailwind + tokens used for now).
 
 ## PM Log
+- **2026-12-06:** Phase 3 (part) on branch phase-3-launch: privacy notice and terms (template, company details from settings), nightly data purge and admin erasure, Sentry, 07:00 daily summary, spend-cap alert (finishes T1.14). QA pass: 1 High and 3 Medium fixed, none open; see TEST_REPORT.md. T3.2 and T3.5 wait on brand, domain and API accounts.
 - **2026-12-06:** Phase 2 built on branch phase-2-polish. Monthly reports are drafted at 06:00 on the 1st and sent by Michael from /admin/reports (not sent automatically). Stripe uses one Payment Link per plan (set in the Stripe dashboard) with the lead id added, so prices can change without a code change. PostHog events are server-side only, so no cookie banner is needed for them. "Admin time per client" isn't tracked yet. 97 unit and 26 end-to-end tests pass.
 - **2026-12-06:** Phase 1 built on branch phase-1-free-check: free check, audit report with PDF and email, admin panel, client login and dashboard, weekly cron. 77 unit and 20 end-to-end tests pass on mocks. Database integration tests run only in CI (Supabase containers can't be pulled here). Perplexity uses the Agent API because Sonar chat completions ended in Sept 2026. T1.14 alert and T1.18 directory checks are partial (see notes).
 - **2026-12-06:** Phase 0 complete. Notes: Next.js 16 uses `proxy.ts` instead of `middleware.ts` (use it for the admin guard in T1.22). Supabase CLI now writes `supabase/config.jsonc`. RLS tests run on plain Postgres in CI via an auth stub. shadcn/ui deferred.

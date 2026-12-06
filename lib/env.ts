@@ -47,6 +47,8 @@ const base = z.object({
   IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
+  /** Google Places lookups cost money, so cap them per IP too (several tries per check are normal). */
+  PLACES_SEARCHES_PER_IP_PER_DAY: z.coerce.number().int().positive().default(20),
   FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
 
   /** Stripe. Without these the payment link and webhook are switched off. */

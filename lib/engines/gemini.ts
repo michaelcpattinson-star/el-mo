@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, type EngineAdapter, EngineError, engineFetch } from "./types";
 
 /** Gemini generateContent with Grounding with Google Search. The town is named in the prompt itself. */
 const ResponseSchema = z.object({
@@ -50,7 +50,8 @@ export function parseGeminiResponse(json: unknown, opts: { model: string; costPe
   }
   const text = (candidate.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
   if (!text) throw new EngineError("gemini", "bad_response", "empty answer");
-  const citations = (candidate.groundingMetadata?.groundingChunks ?? [])
-    .flatMap((c) => (c.web ? [{ url: c.web.uri, title: c.web.title }] : []));
+  const citations = cleanCitations(
+    (candidate.groundingMetadata?.groundingChunks ?? []).flatMap((c) => (c.web ? [{ url: c.web.uri, title: c.web.title }] : [])),
+  );
   return { text, citations, model: parsed.data.modelVersion ?? opts.model, costPence: opts.costPence };
 }

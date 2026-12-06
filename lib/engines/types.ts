@@ -78,3 +78,22 @@ export async function engineFetch(
     throw new EngineError(engine, "bad_response", "response was not JSON");
   }
 }
+
+/** Keep only http(s) links, de-duplicated. Citation URLs come from third parties and end up as links in the dashboard. */
+export function cleanCitations(items: { url: string; title?: string | null }[]): Citation[] {
+  const seen = new Set<string>();
+  const out: Citation[] = [];
+  for (const i of items) {
+    let u: URL;
+    try {
+      u = new URL(i.url);
+    } catch {
+      continue;
+    }
+    if (u.protocol !== "https:" && u.protocol !== "http:") continue;
+    if (seen.has(i.url)) continue;
+    seen.add(i.url);
+    out.push(i.title ? { url: i.url, title: i.title } : { url: i.url });
+  }
+  return out;
+}

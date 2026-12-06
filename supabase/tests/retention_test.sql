@@ -18,6 +18,7 @@ insert into run (business_id, type, created_at) values
   ('a0000000-0000-0000-0000-000000000002', 'free_check', now() - interval '13 months'),
   ('a0000000-0000-0000-0000-000000000003', 'free_check', now() - interval '1 month');
 insert into check_request (ip_hash, created_at) values ('old', now() - interval '31 days'), ('new', now() - interval '1 day');
+insert into api_hit (ip_hash, kind, created_at) values ('old', 'places', now() - interval '31 days'), ('new', 'places', now());
 
 do $$
 declare r record;
@@ -31,6 +32,7 @@ begin
   assert exists (select 1 from lead where id = 'b0000000-0000-0000-0000-000000000002'), 'client lead must be kept';
   assert (select count(*) from run where business_id = 'a0000000-0000-0000-0000-000000000002') = 1, 'client free check must be kept';
   assert exists (select 1 from check_request where ip_hash = 'new'), 'recent check request must be kept';
+  assert (select array_agg(ip_hash) from api_hit) = array['new'], 'only recent api hits should remain';
 
   -- Erasure: a lone prospect takes its business and runs with it.
   assert erase_lead('b0000000-0000-0000-0000-000000000003') = true, 'lone prospect business should be erased';

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, type EngineAdapter, EngineError, engineFetch } from "./types";
 
 /**
  * Perplexity Agent API (the successor to Sonar chat completions, which ended in September 2026).
@@ -41,9 +41,11 @@ export function parsePerplexityResponse(json: unknown, opts: { costPence: number
     .join("\n")
     .trim();
   if (!text) throw new EngineError("perplexity", "bad_response", "empty answer");
-  const citations = parsed.data.output
-    .filter((o) => o.type === "search_results")
-    .flatMap((o) => o.results ?? [])
-    .map((r) => ({ url: r.url, title: r.title }));
+  const citations = cleanCitations(
+    parsed.data.output
+      .filter((o) => o.type === "search_results")
+      .flatMap((o) => o.results ?? [])
+      .map((r) => ({ url: r.url, title: r.title })),
+  );
   return { text, citations, model: parsed.data.model ?? "perplexity-agent-fast", costPence: opts.costPence };
 }

@@ -40,6 +40,7 @@ do $$ begin
   assert (select count(*) from lead_overview) = 0, 'clients must not see leads through the view';
   assert (select count(*) from client_overview) = 1, 'client A should see only its own overview row';
   assert (select count(*) from check_request) = 0, 'clients must not see check requests';
+  assert (select count(*) from api_hit) = 0, 'clients must not see rate limit rows';
   assert (select count(*) from monthly_report) = 1, 'client A should see only its own sent monthly report';
 end $$;
 do $$ begin

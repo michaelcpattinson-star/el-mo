@@ -35,3 +35,12 @@ test("privacy notice and terms are linked from every public page", async ({ page
   await page.getByRole("navigation", { name: "Legal" }).getByRole("link", { name: "Terms" }).click();
   await expect(page.getByRole("heading", { name: "Terms", level: 1 })).toBeVisible();
 });
+
+test("security headers are set", async ({ request }) => {
+  const res = await request.get("/");
+  const h = res.headers();
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(h["x-powered-by"]).toBeUndefined();
+});
