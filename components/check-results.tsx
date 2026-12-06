@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 import type { CheckResult } from "@/lib/checks/result";
 import { ENGINE_IDS, type EngineId } from "@/lib/engines/types";
+import { EmailGate } from "./email-gate";
 
 const LABELS: Record<EngineId, string> = { openai: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity" };
 const POLL_MS = 2000;
 const GIVE_UP_MS = 4 * 60 * 1000;
 
-export function CheckResults({ runId }: { runId: string }) {
+export function CheckResults({ runId, showEmailGate = true }: { runId: string; showEmailGate?: boolean }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -126,6 +127,8 @@ export function CheckResults({ runId }: { runId: string }) {
               the other tools only.
             </p>
           )}
+
+          {showEmailGate && <EmailGate runId={runId} />}
 
           <p className="text-xs text-muted-foreground">
             AI answers vary by person, wording and day. This is a sample of {summary.answersOk} answers, not a guarantee

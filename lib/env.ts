@@ -39,6 +39,9 @@ const base = z.object({
   GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(2),
   PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
 
+  APP_URL: z.url().default("http://localhost:3000"),
+  EMAIL_FROM: z.string().default("AI Visibility <reports@example.com>"),
+  BOOKING_URL: z.url().default("https://calendly.com/"),
   IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),

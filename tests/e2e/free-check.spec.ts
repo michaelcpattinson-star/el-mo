@@ -86,3 +86,35 @@ test("unknown results show a friendly error", async ({ page }) => {
   await page.goto(`/results/${RUN_ID}`);
   await expect(page.locator("main [role=alert]")).toHaveText("We couldn't find this check.");
 });
+
+test("prospect gets the full report by email and sees the fix list", async ({ page }) => {
+  await page.route(`**/api/check/${RUN_ID}`, (route) => route.fulfill({ json: finished }));
+  let reportBody: Record<string, unknown> | null = null;
+  await page.route(`**/api/check/${RUN_ID}/report`, async (route) => {
+    if (route.request().method() === "POST") {
+      reportBody = route.request().postDataJSON();
+      return route.fulfill({ json: { ok: true, reportUrl: `/report/${RUN_ID}` } });
+    }
+    return route.fulfill({
+      json: {
+        audit: {
+          checks: [{ key: "schema", label: "Business schema markup", status: "fail", detail: "No LocalBusiness, Dentist or MedicalClinic markup found." }],
+          fixes: [{ key: "few_reviews", title: "Get more Google reviews", why: "Reviews matter.", how: "Ask every patient.", impact: 85 }],
+        },
+      },
+    });
+  });
+
+  await page.goto(`/results/${RUN_ID}`);
+  await page.getByLabel("Email address").fill("owner@smiledental.co.uk");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Email me the report" }).click();
+  await expect(page.getByText("Your report is on its way to owner@smiledental.co.uk.")).toBeVisible();
+  expect(reportBody).toEqual({ email: "owner@smiledental.co.uk", consent: true });
+
+  await page.getByRole("link", { name: "open the full report now" }).click();
+  await expect(page).toHaveURL(new RegExp(`/report/${RUN_ID}$`));
+  await expect(page.getByTestId("fixes")).toContainText("Get more Google reviews");
+  await expect(page.getByRole("link", { name: "Download PDF" })).toHaveAttribute("href", `/report/${RUN_ID}/pdf`);
+  await expect(page.getByRole("button", { name: "Email me the report" })).toHaveCount(0);
+});
