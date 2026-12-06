@@ -1,0 +1,64 @@
+import { z } from "zod";
+
+/**
+ * Server-side environment, validated at first use.
+ * When MOCK_ENGINES=1, AI engine keys are optional so the app runs with no keys.
+ */
+const flag = z
+  .enum(["0", "1", "true", "false"])
+  .optional()
+  .transform((v) => v === "1" || v === "true");
+
+const base = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  MOCK_ENGINES: flag,
+
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+
+  INNGEST_EVENT_KEY: z.string().optional(),
+  INNGEST_SIGNING_KEY: z.string().optional(),
+
+  OPENAI_API_KEY: z.string().optional(),
+  GEMINI_API_KEY: z.string().optional(),
+  PERPLEXITY_API_KEY: z.string().optional(),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  GOOGLE_PLACES_API_KEY: z.string().optional(),
+
+  RESEND_API_KEY: z.string().optional(),
+  STRIPE_SECRET_KEY: z.string().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+
+  FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
+  RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),
+});
+
+const ENGINE_KEYS = ["OPENAI_API_KEY", "GEMINI_API_KEY", "PERPLEXITY_API_KEY", "ANTHROPIC_API_KEY"] as const;
+
+export const envSchema = base.superRefine((env, ctx) => {
+  if (env.MOCK_ENGINES) return;
+  for (const key of ENGINE_KEYS) {
+    if (!env[key]) {
+      ctx.addIssue({ code: "custom", path: [key], message: `${key} is required unless MOCK_ENGINES=1` });
+    }
+  }
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    const lines = result.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
+    throw new Error(`Invalid environment configuration:\n${lines.join("\n")}`);
+  }
+  return result.data;
+}
+
+let cached: Env | undefined;
+export function env(): Env {
+  cached ??= parseEnv(process.env);
+  return cached;
+}
