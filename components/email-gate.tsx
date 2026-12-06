@@ -55,14 +55,14 @@ export function EmailGate({ runId }: { runId: string }) {
         maxLength={254}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="mt-1 w-full rounded-lg border border-border px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="mt-1 w-full rounded-[3px] border border-foreground/35 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
         placeholder="you@yourclinic.co.uk"
       />
       <label className="mt-3 flex items-start gap-2 text-sm">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
         <span>Send me occasional tips on getting recommended by AI. I can unsubscribe at any time.</span>
       </label>
-      <button type="submit" disabled={state === "sending"} className="mt-4 w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60">
+      <button type="submit" disabled={state === "sending"} className="mt-4 w-full bg-primary px-4 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60">
         {state === "sending" ? "Sending…" : "Email me the report"}
       </button>
       <p className="mt-2 text-xs text-muted-foreground">

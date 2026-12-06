@@ -1,19 +1,23 @@
 @import "tailwindcss";
 
-/* Design tokens. Brand colours are placeholders until the name and brand are chosen. */
+/*
+ * AskedFor tokens. Warm paper, dark ink, one oxblood accent. Headings use the reader's own
+ * serif (Iowan, Charter or Georgia) so there is no web font to load.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #14161a;
-  --muted: #f4f5f7;
-  --muted-foreground: #5b6270;
-  --border: #e3e6eb;
-  --primary: #0f6e6e;
-  --primary-foreground: #ffffff;
+  --background: #f7f3ec;
+  --foreground: #1d1b18;
+  --muted: #efe8dc;
+  --muted-foreground: #5a5248;
+  --border: #d8cdbb;
+  --primary: #8c2f1b;
+  --primary-foreground: #fffaf3;
+  --highlight: #f3dc9a;
   --success: #1f7a3d;
   --warning: #9a5b00;
   --danger: #b42318;
   --chart-1: #257de0;
-  --radius: 0.75rem;
+  --radius: 0.375rem;
 }
 
 @theme inline {
@@ -28,12 +32,31 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-chart-1: var(--chart-1);
+  --color-highlight: var(--highlight);
   --radius-card: var(--radius);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Charter, "Bitstream Charter", Georgia, serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--highlight);
+}
+
+a {
+  text-underline-offset: 0.18em;
 }

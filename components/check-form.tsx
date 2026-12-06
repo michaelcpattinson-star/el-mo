@@ -101,7 +101,7 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={lookup} className="mx-auto mt-10 max-w-xl rounded-card border border-border p-6 text-left shadow-sm">
+    <form ref={formRef} onSubmit={lookup} className="mt-5 text-left">
       {turnstileSiteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
 
       {step === "form" && (
@@ -132,12 +132,12 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
 
       {step !== "form" && (
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold">Is this you?</h2>
+          <h3 className="text-lg">Is this you?</h3>
           {candidates.length === 0 && <p className="text-sm text-muted-foreground">We couldn&apos;t find you on Google. You can still run the check.</p>}
           <ul className="space-y-2">
             {candidates.map((c) => (
               <li key={c.placeId}>
-                <button type="button" disabled={step === "submitting"} onClick={() => start(c)} className="w-full rounded-card border border-border p-3 text-left hover:border-primary disabled:opacity-50">
+                <button type="button" disabled={step === "submitting"} onClick={() => start(c)} className="w-full border border-foreground/30 bg-background p-3 text-left hover:border-primary hover:bg-muted/50 disabled:opacity-50">
                   <span className="block font-medium">{c.name}</span>
                   <span className="block text-sm text-muted-foreground">{c.address || c.town}</span>
                 </button>
@@ -166,8 +166,8 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   );
 }
 
-const inputCls = "mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30";
-const buttonCls = "w-full rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
+const inputCls = "mt-1 min-h-11 w-full rounded-[3px] border border-foreground/35 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25";
+const buttonCls = "min-h-12 w-full bg-primary px-4 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
 
 function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
   return (
