@@ -31,6 +31,22 @@ const base = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
+  // Engine models and estimated cost per call (pence). Prices change: check before launch.
+  OPENAI_MODEL: z.string().default("gpt-6.2-astra"),
+  GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
+  ANALYSIS_MODEL: z.string().default("claude-haiku-5-5"),
+  OPENAI_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
+
+  APP_URL: z.url().default("http://localhost:3000"),
+  EMAIL_FROM: z.string().default("AI Visibility <reports@example.com>"),
+  BOOKING_URL: z.url().default("https://calendly.com/"),
+  IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+  FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
+  FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
+
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),
 });

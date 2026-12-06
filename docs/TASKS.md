@@ -34,73 +34,75 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
 ## Phase 1: Core MVP
 
 ### Engines and analysis (shared by F1, F3)
-- [ ] **T1.1** `EngineAdapter` interface, `EngineError` types, mock adapter with recorded fixtures `[effort: M]` `[feature: F1]`
+- [x] **T1.1** `EngineAdapter` interface, `EngineError` types, mock adapter with recorded fixtures `[effort: M]` `[feature: F1]`
   - Depends on: T0.4
-- [ ] **T1.2** OpenAI adapter (Responses API, `web_search`, GB user location, citations, cost) `[effort: M]` `[feature: F1]`
+- [x] **T1.2** OpenAI adapter (Responses API, `web_search`, GB user location, citations, cost) `[effort: M]` `[feature: F1]`
   - Depends on: T1.1
-- [ ] **T1.3** Gemini adapter (Google Search grounding, citations, cost) `[effort: M]` `[feature: F1]`
+- [x] **T1.3** Gemini adapter (Google Search grounding, citations, cost) `[effort: M]` `[feature: F1]`
   - Depends on: T1.1
-- [ ] **T1.4** Perplexity Sonar adapter (citations, cost) `[effort: M]` `[feature: F1]`
+- [x] **T1.4** Perplexity Sonar adapter (citations, cost) `[effort: M]` `[feature: F1]`
   - Depends on: T1.1
-- [ ] **T1.5** Answer extraction with Claude Haiku (structured JSON: businesses named and position) `[effort: M]` `[feature: F1]`
+- [x] **T1.5** Answer extraction with Claude Haiku (structured JSON: businesses named and position) `[effort: M]` `[feature: F1]`
   - Depends on: T1.1
-- [ ] **T1.6** Fuzzy matcher (normalised name, town, domain; Jaro-Winkler) with unit tests for tricky names like "Smile Dental" `[effort: M]` `[feature: F1]`
+- [x] **T1.6** Fuzzy matcher (normalised name, town, domain; Jaro-Winkler) with unit tests for tricky names like "Smile Dental" `[effort: M]` `[feature: F1]`
   - Acceptance criteria: detects mentions using fuzzy name matching plus domain
-- [ ] **T1.7** Score and mention-rate function (position-weighted) with unit tests; errors never count as "not mentioned" `[effort: S]` `[feature: F1, F3]`
-- [ ] **T1.8** Inngest `run.execute` function: fan out prompts × engines, concurrency 10 per engine, retries, save answers and mentions, finalise score, budget cap per run `[effort: L]` `[feature: F1, F3]`
+- [x] **T1.7** Score and mention-rate function (position-weighted) with unit tests; errors never count as "not mentioned" `[effort: S]` `[feature: F1, F3]`
+- [x] **T1.8** Inngest `run.execute` function: fan out prompts × engines, concurrency 10 per engine, retries, save answers and mentions, finalise score, budget cap per run `[effort: L]` `[feature: F1, F3]`
   - Depends on: T0.5, T1.2 to T1.7
 
 ### F1. Free AI Visibility Check
-- [ ] **T1.9** Google Places lookup server action and "Is this you?" confirm step, with manual-entry fallback `[effort: M]` `[feature: F1]`
+- [x] **T1.9** Google Places lookup server action and "Is this you?" confirm step, with manual-entry fallback `[effort: M]` `[feature: F1]`
   - Depends on: T0.8
-- [ ] **T1.10** Landing page and check form (name, town or postcode, service type, website), Turnstile `[effort: M]` `[feature: F1]`
+- [x] **T1.10** Landing page and check form (name, town or postcode, service type, website), Turnstile `[effort: M]` `[feature: F1]`
   - Depends on: T1.9
-- [ ] **T1.11** `POST /api/check`: validation, IP rate limit (3 per day), 7-day cache lookup, create run, send event `[effort: M]` `[feature: F1]`
+- [x] **T1.11** `POST /api/check`: validation, IP rate limit (3 per day), 7-day cache lookup, create run, send event `[effort: M]` `[feature: F1]`
   - Depends on: T1.8, T1.10
-- [ ] **T1.12** Progress screen with polling and partial results per engine `[effort: M]` `[feature: F1]`
+- [x] **T1.12** Progress screen with polling and partial results per engine `[effort: M]` `[feature: F1]`
   - Depends on: T1.11
-- [ ] **T1.13** Results view: score, "mentioned in X of 30", top 3 competitors, one quoted answer, failed-engine notice `[effort: M]` `[feature: F1]`
+- [x] **T1.13** Results view: score, "mentioned in X of 30", top 3 competitors, one quoted answer, failed-engine notice `[effort: M]` `[feature: F1]`
   - Depends on: T1.12
-- [ ] **T1.14** Global daily spend cap for free checks, with an alert email to Michael `[effort: S]` `[feature: F1]`
+- [~] **T1.14** Global daily spend cap for free checks, with an alert email to Michael `[effort: S]` `[feature: F1]`
+  - Note: daily cap enforced (free checks refused once FREE_CHECK_DAILY_BUDGET_PENCE is spent). Alert email to Michael moved to T3.3 monitoring.
   - Depends on: T1.11
 
 ### F2. Full Audit Report
-- [ ] **T1.15** Email gate form with marketing consent; create lead `[effort: S]` `[feature: F2]`
+- [x] **T1.15** Email gate form with marketing consent; create lead `[effort: S]` `[feature: F2]`
   - Depends on: T1.13
-- [ ] **T1.16** Audit check: Google Business Profile completeness and reviews (count, rating, last 90 days vs top competitor) `[effort: M]` `[feature: F2]`
+- [x] **T1.16** Audit check: Google Business Profile completeness and reviews (count, rating, last 90 days vs top competitor) `[effort: M]` `[feature: F2]`
   - Depends on: T1.9
-- [ ] **T1.17** Audit check: website crawl for LocalBusiness/Dentist schema and FAQ content; handle blocked or missing sites `[effort: M]` `[feature: F2]`
-- [ ] **T1.18** Audit check: name, address and phone consistency on 5 UK directories `[effort: L]` `[feature: F2]`
+- [x] **T1.17** Audit check: website crawl for LocalBusiness/Dentist schema and FAQ content; handle blocked or missing sites `[effort: M]` `[feature: F2]`
+- [~] **T1.18** Audit check: name, address and phone consistency on 5 UK directories `[effort: L]` `[feature: F2]`
+  - Note: done by hand for the report until directory APIs are chosen; the audit shows it as a manual check.
   - Notes: choose directories (e.g. NHS find-a-dentist where relevant, Yell, Bing Places, Apple Maps, Facebook); may need manual lookup in MVP if not scrapable within terms
-- [ ] **T1.19** Fix ranking: turn audit results into the top 5 fixes with plain-English explanations `[effort: M]` `[feature: F2]`
+- [x] **T1.19** Fix ranking: turn audit results into the top 5 fixes with plain-English explanations `[effort: M]` `[feature: F2]`
   - Depends on: T1.16 to T1.18
-- [ ] **T1.20** Web report page and PDF (react-pdf) with all answers, competitor table, fixes, book-a-call link `[effort: L]` `[feature: F2]`
+- [x] **T1.20** Web report page and PDF (react-pdf) with all answers, competitor table, fixes, book-a-call link `[effort: L]` `[feature: F2]`
   - Depends on: T1.19
-- [ ] **T1.21** Resend set-up and report email (link and PDF attached) `[effort: M]` `[feature: F2]`
+- [x] **T1.21** Resend set-up and report email (link and PDF attached) `[effort: M]` `[feature: F2]`
   - Depends on: T1.20
 
 ### F4. Admin Panel
-- [ ] **T1.22** Admin auth guard (role claim plus middleware) `[effort: S]` `[feature: F4]`
+- [x] **T1.22** Admin auth guard (role claim plus middleware) `[effort: S]` `[feature: F4]`
   - Depends on: T0.3
-- [ ] **T1.23** Leads list with score and status; lead detail `[effort: M]` `[feature: F4]`
+- [x] **T1.23** Leads list with score and status; lead detail `[effort: M]` `[feature: F4]`
   - Depends on: T1.22, T1.15
-- [ ] **T1.24** Convert lead to client; edit prompts and competitors `[effort: M]` `[feature: F4]`
+- [x] **T1.24** Convert lead to client; edit prompts and competitors `[effort: M]` `[feature: F4]`
   - Depends on: T1.23
-- [ ] **T1.25** Start baseline run; view runs and API spend per client `[effort: M]` `[feature: F4]`
+- [x] **T1.25** Start baseline run; view runs and API spend per client `[effort: M]` `[feature: F4]`
   - Depends on: T1.24, T1.8
-- [ ] **T1.26** Fix log entry with vertical template picker `[effort: S]` `[feature: F4]`
+- [x] **T1.26** Fix log entry with vertical template picker `[effort: S]` `[feature: F4]`
   - Depends on: T1.24
 
 ### F3. Client Dashboard and Weekly Tracking
-- [ ] **T1.27** Magic-link login and client user invite `[effort: M]` `[feature: F3]`
+- [x] **T1.27** Magic-link login and client user invite `[effort: M]` `[feature: F3]`
   - Depends on: T0.3
-- [ ] **T1.28** Weekly cron (Monday 03:00 UK) creating a run per active client `[effort: S]` `[feature: F3]`
+- [x] **T1.28** Weekly cron (Monday 03:00 UK) creating a run per active client `[effort: S]` `[feature: F3]`
   - Depends on: T1.8
-- [ ] **T1.29** Dashboard: mention rate line chart, per-engine breakdown, competitor comparison, sampling note, model-change markers `[effort: L]` `[feature: F3]`
+- [x] **T1.29** Dashboard: mention rate line chart, per-engine breakdown, competitor comparison, sampling note, model-change markers `[effort: L]` `[feature: F3]`
   - Depends on: T1.27, T1.28
-- [ ] **T1.30** Prompt detail page with latest full answers per engine `[effort: M]` `[feature: F3]`
+- [x] **T1.30** Prompt detail page with latest full answers per engine `[effort: M]` `[feature: F3]`
   - Depends on: T1.29
-- [ ] **T1.31** Client fix log page `[effort: S]` `[feature: F3]`
+- [x] **T1.31** Client fix log page `[effort: S]` `[feature: F3]`
   - Depends on: T1.26, T1.27
 
 ## Phase 2: Polish
@@ -134,5 +136,6 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
 - Adopt shadcn/ui components when the registry is reachable (init was blocked from the build environment; plain Tailwind + tokens used for now).
 
 ## PM Log
+- **2026-12-06:** Phase 1 built on branch phase-1-free-check: free check, audit report with PDF and email, admin panel, client login and dashboard, weekly cron. 77 unit and 20 end-to-end tests pass on mocks. Database integration tests run only in CI (Supabase containers can't be pulled here). Perplexity uses the Agent API because Sonar chat completions ended in Sept 2026. T1.14 alert and T1.18 directory checks are partial (see notes).
 - **2026-12-06:** Phase 0 complete. Notes: Next.js 16 uses `proxy.ts` instead of `middleware.ts` (use it for the admin guard in T1.22). Supabase CLI now writes `supabase/config.jsonc`. RLS tests run on plain Postgres in CI via an auth stub. shadcn/ui deferred.
 - **2026-12-06:** First plan from SPEC.md and ARCHITECTURE.md. 51 tasks over 4 phases. Engines are built behind mocks first so work isn't blocked on API keys. Critical path: T0.1 → T0.5 → T1.1 → T1.8 → T1.11 → T1.13 (first working free check).

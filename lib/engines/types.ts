@@ -1,0 +1,80 @@
+export const ENGINE_IDS = ["openai", "gemini", "perplexity"] as const;
+export type EngineId = (typeof ENGINE_IDS)[number];
+
+export interface AskLocation {
+  town: string;
+  country: "GB";
+}
+
+export interface Citation {
+  url: string;
+  title?: string;
+}
+
+export interface EngineAnswer {
+  text: string;
+  citations: Citation[];
+  model: string;
+  /** Estimated cost of the call in pence (GBP). */
+  costPence: number;
+}
+
+export interface EngineAdapter {
+  id: EngineId;
+  /**
+   * Ask the engine a question the way a patient would.
+   * `meta` is only read by the mock adapter (so demos can mention the business). Real adapters must
+   * ignore it: sending the business name would bias the measurement.
+   */
+  ask(prompt: string, loc: AskLocation, meta?: { businessName?: string }): Promise<EngineAnswer>;
+}
+
+export type EngineErrorKind = "rate_limited" | "refused" | "timeout" | "bad_response" | "auth" | "unavailable";
+
+/** Typed failure from an engine. Jobs record it as answer.status = error/refused, never as "not mentioned". */
+export class EngineError extends Error {
+  constructor(
+    readonly engine: EngineId,
+    readonly kind: EngineErrorKind,
+    message: string,
+    readonly retryable = kind === "rate_limited" || kind === "timeout" || kind === "unavailable",
+  ) {
+    super(`[${engine}] ${kind}: ${message}`);
+    this.name = "EngineError";
+  }
+}
+
+/** Map an HTTP status from an engine API to an EngineError kind. */
+export function kindFromStatus(status: number): EngineErrorKind {
+  if (status === 401 || status === 403) return "auth";
+  if (status === 429) return "rate_limited";
+  if (status === 408 || status === 504) return "timeout";
+  if (status >= 500) return "unavailable";
+  return "bad_response";
+}
+
+/** fetch with a timeout that throws EngineError on failure. */
+export async function engineFetch(
+  engine: EngineId,
+  url: string,
+  init: RequestInit,
+  timeoutMs = 60_000,
+): Promise<unknown> {
+  let res: Response;
+  try {
+    res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name === "TimeoutError" || name === "AbortError") throw new EngineError(engine, "timeout", `no response in ${timeoutMs}ms`);
+    throw new EngineError(engine, "unavailable", err instanceof Error ? err.message : String(err));
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new EngineError(engine, kindFromStatus(res.status), `HTTP ${res.status} ${body.slice(0, 200)}`);
+  }
+  try {
+    return await res.json();
+  } catch {
+    throw new EngineError(engine, "bad_response", "response was not JSON");
+  }
+}

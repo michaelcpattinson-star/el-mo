@@ -1,0 +1,56 @@
+import { z } from "zod";
+import { type EngineAdapter, EngineError, engineFetch } from "./types";
+
+/** Gemini generateContent with Grounding with Google Search. The town is named in the prompt itself. */
+const ResponseSchema = z.object({
+  modelVersion: z.string().optional(),
+  promptFeedback: z.object({ blockReason: z.string().optional() }).optional(),
+  candidates: z
+    .array(
+      z.object({
+        finishReason: z.string().optional(),
+        content: z.object({ parts: z.array(z.object({ text: z.string().optional() })).optional() }).optional(),
+        groundingMetadata: z
+          .object({
+            groundingChunks: z
+              .array(z.object({ web: z.object({ uri: z.string(), title: z.string().optional() }).optional() }))
+              .optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+const BLOCKED = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII"]);
+
+export function createGeminiAdapter(opts: { apiKey: string; model: string; costPence: number }): EngineAdapter {
+  return {
+    id: "gemini",
+    async ask(prompt) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`;
+      const json = await engineFetch("gemini", url, {
+        method: "POST",
+        headers: { "x-goog-api-key": opts.apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] }),
+      });
+      return parseGeminiResponse(json, opts);
+    },
+  };
+}
+
+export function parseGeminiResponse(json: unknown, opts: { model: string; costPence: number }) {
+  const parsed = ResponseSchema.safeParse(json);
+  if (!parsed.success) throw new EngineError("gemini", "bad_response", "unexpected response shape");
+  if (parsed.data.promptFeedback?.blockReason) throw new EngineError("gemini", "refused", "prompt blocked", false);
+  const candidate = parsed.data.candidates?.[0];
+  if (!candidate) throw new EngineError("gemini", "bad_response", "no candidates");
+  if (candidate.finishReason && BLOCKED.has(candidate.finishReason)) {
+    throw new EngineError("gemini", "refused", `finishReason ${candidate.finishReason}`, false);
+  }
+  const text = (candidate.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  if (!text) throw new EngineError("gemini", "bad_response", "empty answer");
+  const citations = (candidate.groundingMetadata?.groundingChunks ?? [])
+    .flatMap((c) => (c.web ? [{ url: c.web.uri, title: c.web.title }] : []));
+  return { text, citations, model: parsed.data.modelVersion ?? opts.model, costPence: opts.costPence };
+}
