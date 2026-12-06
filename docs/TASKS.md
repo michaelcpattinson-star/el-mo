@@ -106,14 +106,14 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
   - Depends on: T1.26, T1.27
 
 ## Phase 2: Polish
-- [ ] **T2.1** Monthly email report: generate, admin preview and edit, send on the 1st `[effort: L]` `[feature: F5]`
+- [x] **T2.1** Monthly email report: generate, admin preview and edit, send on the 1st `[effort: L]` `[feature: F5]`
   - Depends on: T1.29, T1.21
-- [ ] **T2.2** Stripe webhook: create client on payment, send invite; deactivate on cancel `[effort: M]` `[feature: F6]`
+- [x] **T2.2** Stripe webhook: create client on payment, send invite; deactivate on cancel `[effort: M]` `[feature: F6]`
   - Depends on: T1.24, T1.27
-- [ ] **T2.3** Empty, loading and error states across check, dashboard and admin `[effort: M]` `[feature: F1, F3, F4]`
-- [ ] **T2.4** PostHog events from the SPEC analytics list `[effort: M]` `[feature: analytics]`
-- [ ] **T2.5** Mobile layout pass for landing, check and results (most prospects arrive on phones) `[effort: M]` `[feature: F1]`
-- [ ] **T2.6** Fix template library for dental and aesthetics (FAQ page, schema snippet, review request email) `[effort: M]` `[feature: F7]`
+- [x] **T2.3** Empty, loading and error states across check, dashboard and admin `[effort: M]` `[feature: F1, F3, F4]`
+- [x] **T2.4** PostHog events from the SPEC analytics list `[effort: M]` `[feature: analytics]`
+- [x] **T2.5** Mobile layout pass for landing, check and results (most prospects arrive on phones) `[effort: M]` `[feature: F1]`
+- [x] **T2.6** Fix template library for dental and aesthetics (FAQ page, schema snippet, review request email) `[effort: M]` `[feature: F7]`
 
 ## Phase 3: Launch
 - [ ] **T3.1** Privacy notice, terms, cookie notice; data deletion process `[effort: M]` `[feature: legal]`
@@ -136,6 +136,7 @@ Task IDs (T0.1 and so on) are used in "Depends on". Each task links to a SPEC.md
 - Adopt shadcn/ui components when the registry is reachable (init was blocked from the build environment; plain Tailwind + tokens used for now).
 
 ## PM Log
+- **2026-12-06:** Phase 2 built on branch phase-2-polish. Monthly reports are drafted at 06:00 on the 1st and sent by Michael from /admin/reports (not sent automatically). Stripe uses one Payment Link per plan (set in the Stripe dashboard) with the lead id added, so prices can change without a code change. PostHog events are server-side only, so no cookie banner is needed for them. "Admin time per client" isn't tracked yet. 97 unit and 26 end-to-end tests pass.
 - **2026-12-06:** Phase 1 built on branch phase-1-free-check: free check, audit report with PDF and email, admin panel, client login and dashboard, weekly cron. 77 unit and 20 end-to-end tests pass on mocks. Database integration tests run only in CI (Supabase containers can't be pulled here). Perplexity uses the Agent API because Sonar chat completions ended in Sept 2026. T1.14 alert and T1.18 directory checks are partial (see notes).
 - **2026-12-06:** Phase 0 complete. Notes: Next.js 16 uses `proxy.ts` instead of `middleware.ts` (use it for the admin guard in T1.22). Supabase CLI now writes `supabase/config.jsonc`. RLS tests run on plain Postgres in CI via an auth stub. shadcn/ui deferred.
 - **2026-12-06:** First plan from SPEC.md and ARCHITECTURE.md. 51 tasks over 4 phases. Engines are built behind mocks first so work isn't blocked on API keys. Critical path: T0.1 → T0.5 → T1.1 → T1.8 → T1.11 → T1.13 (first working free check).
