@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics-server";
 import { z } from "zod";
 import { createLead, loadAudit, recentLeadCount, runBusinessId } from "@/lib/db/report-store";
 import { serviceDb } from "@/lib/db/service";
@@ -26,6 +27,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ runId: str
 
   await createLead(db, { businessId: run.businessId, email: parsed.data.email.toLowerCase(), consent: parsed.data.consent, source: "free_check" });
   await inngest.send({ name: REPORT_REQUESTED, data: { runId, email: parsed.data.email } });
+  await track("report_email_captured", runId, { marketing_consent: parsed.data.consent });
   return Response.json({ ok: true, reportUrl: `/report/${runId}` });
 }
 

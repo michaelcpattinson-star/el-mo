@@ -56,6 +56,10 @@ const base = z.object({
   STRIPE_LINK_STARTER: z.url().optional(),
   STRIPE_LINK_GROWTH: z.url().optional(),
 
+  /** PostHog project key. Events are sent from the server only, so no cookies are set. */
+  POSTHOG_KEY: z.string().optional(),
+  POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
+
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),
 });

@@ -8,6 +8,7 @@ import { serviceDb } from "@/lib/db/service";
 import { env } from "@/lib/env";
 import { FIX_TEMPLATES } from "@/lib/fix-templates";
 import { requireAdmin } from "@/lib/supabase/server";
+import { track } from "@/lib/analytics-server";
 import { inngest } from "@/inngest/client";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
 import { MONTHLY_SEND } from "@/inngest/monthly-report";
@@ -24,7 +25,7 @@ export async function convertLeadToClient(form: FormData) {
   const { db } = await requireAdmin();
   const leadId = uuid.parse(form.get("leadId"));
   const plan = z.enum(["starter", "growth"]).parse(form.get("plan") ?? "starter");
-  const { clientId } = await createClientFromLead(db, { leadId, plan });
+  const { clientId } = await createClientFromLead(db, { leadId, plan, source: "admin" });
   revalidatePath("/admin");
   redirect(`/admin/clients/${clientId}`);
 }
@@ -34,6 +35,11 @@ export async function updateLeadStatus(form: FormData) {
   const leadId = uuid.parse(form.get("leadId"));
   const status = z.enum(["new", "contacted", "call_booked", "won", "lost"]).parse(form.get("status"));
   fail("update lead", (await db.from("lead").update({ status }).eq("id", leadId)).error);
+  if (status === "call_booked") {
+    // Same distinct id as the free-check funnel (the lead's latest check run) where we have it.
+    const lead = await db.from("lead_overview").select("run_id").eq("id", leadId).maybeSingle();
+    await track("call_booked", (lead.data?.run_id as string | null) ?? leadId);
+  }
   revalidatePath("/admin");
 }
 
@@ -87,6 +93,7 @@ export async function addFix(form: FormData) {
   const title = customTitle || FIX_TEMPLATES.find((t) => t.key === key)!.title;
   const notes = String(form.get("notes") ?? "").trim().slice(0, 2000) || null;
   fail("add fix", (await db.from("fix_log").insert({ client_id: clientId, template_key: key, title, notes, created_by: user.id })).error);
+  await track("fix_logged", clientId, { template_key: key });
   revalidatePath(`/admin/clients/${clientId}`);
 }
 

@@ -5,6 +5,7 @@ import { serviceDb } from "@/lib/db/service";
 import { sendEmail } from "@/lib/email/resend";
 import { env } from "@/lib/env";
 import { escapeHtml } from "@/lib/html";
+import { track } from "@/lib/analytics-server";
 import { inngest } from "./client";
 import { RUN_REQUESTED } from "./run-execute";
 
@@ -42,7 +43,7 @@ export const checkoutCompleted = inngest.createFunction(
       return planForPrice(sub.items.data[0]?.price.id, { starter: e.STRIPE_PRICE_STARTER, growth: e.STRIPE_PRICE_GROWTH }) ?? "starter";
     });
 
-    const client = await step.run("create-client", () => createClientFromLead(serviceDb(), { leadId, plan, stripeCustomerId: customerId }));
+    const client = await step.run("create-client", () => createClientFromLead(serviceDb(), { leadId, plan, stripeCustomerId: customerId, source: "stripe" }));
     await step.run("invite", () => inviteClientLogin(serviceDb(), client.clientId, email ?? client.email, env().APP_URL));
 
     if (client.created) {
@@ -78,6 +79,9 @@ export const subscriptionChanged = inngest.createFunction(
         .select("id");
       if (res.error) throw new Error(res.error.message);
       if (!res.data?.length) return { skipped: "no client for this customer yet" };
+      if (next === "cancelled") {
+        for (const c of res.data) await track("client_cancelled", c.id as string, { source: "stripe" });
+      }
       if (next === "cancelled") await tellAdmin("Client cancelled", `Stripe customer ${customerId} cancelled. Tracking has stopped.`);
       return { status: next };
     });

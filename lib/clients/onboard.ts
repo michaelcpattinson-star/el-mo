@@ -4,6 +4,7 @@ import { buildCheckResult } from "@/lib/checks/result";
 import { loadCheckRun } from "@/lib/db/check-store";
 import { must } from "@/lib/db/service";
 import { renderPrompt } from "@/lib/runs/execute";
+import { track } from "@/lib/analytics-server";
 
 export type Plan = "starter" | "growth";
 
@@ -13,7 +14,7 @@ export type Plan = "starter" | "growth";
  */
 export async function createClientFromLead(
   db: SupabaseClient,
-  input: { leadId: string; plan: Plan; stripeCustomerId?: string | null },
+  input: { leadId: string; plan: Plan; stripeCustomerId?: string | null; source?: "admin" | "stripe" },
 ): Promise<{ clientId: string; created: boolean; email: string }> {
   const lead = must(await db.from("lead_overview").select("business_id, town, run_id, email").eq("id", input.leadId).single(), "load lead")!;
   const businessId = lead.business_id as string;
@@ -53,6 +54,7 @@ export async function createClientFromLead(
     }
   }
   must(await db.from("lead").update({ status: "won" }).eq("id", input.leadId).select("id"), "update lead");
+  await track("client_created", clientId, { plan: input.plan, source: input.source ?? "admin" });
   return { clientId, created: true, email: lead.email as string };
 }
 
