@@ -49,6 +49,13 @@ const base = z.object({
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
   FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
 
+  /** Stripe. Without these the payment link and webhook are switched off. */
+  STRIPE_PRICE_STARTER: z.string().optional(),
+  STRIPE_PRICE_GROWTH: z.string().optional(),
+  /** Stripe Payment Links (one per plan, made in the Stripe dashboard). */
+  STRIPE_LINK_STARTER: z.url().optional(),
+  STRIPE_LINK_GROWTH: z.url().optional(),
+
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),
 });

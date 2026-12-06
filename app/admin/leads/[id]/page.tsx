@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { dateUK } from "@/components/admin/nav";
+import { paymentLinkFor } from "@/lib/billing/stripe";
+import { env } from "@/lib/env";
 import { requireAdmin } from "@/lib/supabase/server";
 import { convertLeadToClient, updateLeadStatus } from "../../actions";
 
@@ -44,6 +46,7 @@ async function Lead({ params }: { params: Promise<{ id: string }> }) {
           <button className="rounded-lg border border-border px-3 py-1 text-sm">Save</button>
         </form>
       </div>
+      {!lead.is_client && <PaymentLinks lead={{ id: lead.id, email: lead.email }} />}
       {!lead.is_client && (
         <form action={convertLeadToClient} className="flex items-end gap-2 rounded-card border border-primary/40 p-4">
           <input type="hidden" name="leadId" value={lead.id} />
@@ -58,6 +61,32 @@ async function Lead({ params }: { params: Promise<{ id: string }> }) {
         </form>
       )}
     </div>
+  );
+}
+
+function PaymentLinks({ lead }: { lead: { id: string; email: string } }) {
+  const e = env();
+  const links = [
+    { plan: "Starter", base: e.STRIPE_LINK_STARTER },
+    { plan: "Growth", base: e.STRIPE_LINK_GROWTH },
+  ].filter((l): l is { plan: string; base: string } => Boolean(l.base));
+  if (links.length === 0) return null;
+  return (
+    <section className="rounded-card border border-border p-4">
+      <h2 className="font-semibold">Payment links for this lead</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Send one of these. When they pay, the client, login and baseline run are set up for you.</p>
+      <ul className="mt-2 space-y-2 text-sm">
+        {links.map((l) => {
+          const url = paymentLinkFor(l.base, lead);
+          return (
+            <li key={l.plan}>
+              <span className="font-medium">{l.plan}:</span>{" "}
+              <input readOnly value={url} aria-label={`${l.plan} payment link`} className="w-full rounded-lg border border-border px-2 py-1 font-mono text-xs" />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 

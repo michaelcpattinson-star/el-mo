@@ -3,12 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { buildCheckResult } from "@/lib/checks/result";
-import { loadCheckRun } from "@/lib/db/check-store";
+import { createClientFromLead, createTrackingRun, inviteClientLogin } from "@/lib/clients/onboard";
 import { serviceDb } from "@/lib/db/service";
 import { env } from "@/lib/env";
 import { FIX_TEMPLATES } from "@/lib/fix-templates";
-import { renderPrompt } from "@/lib/runs/execute";
 import { requireAdmin } from "@/lib/supabase/server";
 import { inngest } from "@/inngest/client";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
@@ -21,42 +19,12 @@ const fail = (what: string, err: { message: string } | null) => {
   if (err) throw new Error(`${what}: ${err.message}`);
 };
 
-/** Turn a lead into a client: copy the tracking prompts and seed competitors from their free check. */
+/** Turn a lead into a client by hand (for clients who pay outside Stripe). */
 export async function convertLeadToClient(form: FormData) {
   const { db } = await requireAdmin();
   const leadId = uuid.parse(form.get("leadId"));
   const plan = z.enum(["starter", "growth"]).parse(form.get("plan") ?? "starter");
-
-  const lead = await db.from("lead_overview").select("business_id, town, run_id").eq("id", leadId).single();
-  fail("load lead", lead.error);
-  const { business_id: businessId, town, run_id: runId } = lead.data!;
-
-  const existing = await db.from("client").select("id").eq("business_id", businessId).maybeSingle();
-  fail("check client", existing.error);
-  if (existing.data) redirect(`/admin/clients/${existing.data.id}`);
-
-  const created = await db.from("client").insert({ business_id: businessId, plan }).select("id").single();
-  fail("create client", created.error);
-  const clientId = created.data!.id as string;
-
-  const templates = await db.from("prompt").select("template_text").is("client_id", null).eq("kind", "tracking").eq("active", true).order("created_at");
-  fail("load templates", templates.error);
-  const prompts = (templates.data ?? []).map((t) => ({
-    client_id: clientId,
-    kind: "tracking",
-    template_text: renderPrompt(t.template_text as string, town as string),
-    rendered_text: renderPrompt(t.template_text as string, town as string),
-  }));
-  if (prompts.length) fail("copy prompts", (await db.from("prompt").insert(prompts)).error);
-
-  if (runId) {
-    const view = await loadCheckRun(db, runId as string);
-    if (view) {
-      const competitors = buildCheckResult(view).competitors.map((c) => ({ client_id: clientId, name: c.name }));
-      if (competitors.length) fail("seed competitors", (await db.from("competitor").insert(competitors)).error);
-    }
-  }
-  fail("update lead", (await db.from("lead").update({ status: "won" }).eq("id", leadId)).error);
+  const { clientId } = await createClientFromLead(db, { leadId, plan });
   revalidatePath("/admin");
   redirect(`/admin/clients/${clientId}`);
 }
@@ -106,12 +74,8 @@ export async function startRun(form: FormData) {
   const clientId = uuid.parse(form.get("clientId"));
   const client = await db.from("client").select("business_id").eq("id", clientId).single();
   fail("load client", client.error);
-  const prior = await db.from("run").select("id", { count: "exact", head: true }).eq("business_id", client.data!.business_id).eq("type", "baseline");
-  fail("count baselines", prior.error);
-  const type = (prior.count ?? 0) === 0 ? "baseline" : "weekly";
-  const run = await db.from("run").insert({ business_id: client.data!.business_id, type }).select("id").single();
-  fail("create run", run.error);
-  await inngest.send({ name: RUN_REQUESTED, data: { runId: run.data!.id } });
+  const runId = await createTrackingRun(db, client.data!.business_id);
+  await inngest.send({ name: RUN_REQUESTED, data: { runId } });
   revalidatePath(`/admin/clients/${clientId}`);
 }
 
@@ -131,10 +95,7 @@ export async function inviteClientUser(form: FormData) {
   await requireAdmin();
   const clientId = uuid.parse(form.get("clientId"));
   const email = z.email().parse(String(form.get("email") ?? "").trim().toLowerCase());
-  const svc = serviceDb();
-  const invited = await svc.auth.admin.inviteUserByEmail(email, { redirectTo: `${env().APP_URL}/auth/callback?next=/app` });
-  fail("invite user", invited.error);
-  fail("link user", (await svc.from("client_user").insert({ client_id: clientId, auth_user_id: invited.data.user!.id, email })).error);
+  await inviteClientLogin(serviceDb(), clientId, email, env().APP_URL);
   revalidatePath(`/admin/clients/${clientId}`);
 }
 

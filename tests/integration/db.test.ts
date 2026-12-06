@@ -102,4 +102,28 @@ describe.skipIf(!enabled)("database integration", async () => {
     await markMonthlySent(db, id);
     expect((await loadMonthlyReport(db, id))?.status).toBe("sent");
   });
+
+  it("turns a paying lead into a client once, with prompts and Stripe linked", async () => {
+    const { createClientFromLead, createTrackingRun } = await import("@/lib/clients/onboard");
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    const biz = await db.from("business").insert({ name: `Paying Clinic ${suffix}`, town: "York" }).select("id").single();
+    const lead = await db.from("lead").insert({ business_id: biz.data!.id, email: `p-${suffix}@example.com` }).select("id").single();
+    const leadId = lead.data!.id as string;
+
+    const first = await createClientFromLead(db, { leadId, plan: "growth", stripeCustomerId: `cus_${suffix}` });
+    expect(first.created).toBe(true);
+    expect(first.email).toBe(`p-${suffix}@example.com`);
+    const again = await createClientFromLead(db, { leadId, plan: "growth", stripeCustomerId: `cus_${suffix}` });
+    expect(again).toEqual({ ...first, created: false });
+
+    const client = await db.from("client").select("plan, status, stripe_customer_id").eq("id", first.clientId).single();
+    expect(client.data).toEqual({ plan: "growth", status: "active", stripe_customer_id: `cus_${suffix}` });
+    const prompts = await db.from("prompt").select("template_text").eq("client_id", first.clientId);
+    expect(prompts.data!.length).toBeGreaterThan(0);
+    expect(prompts.data!.every((p) => p.template_text.includes("York"))).toBe(true);
+    expect((await db.from("lead").select("status").eq("id", leadId).single()).data?.status).toBe("won");
+
+    const runId = await createTrackingRun(db, biz.data!.id);
+    expect((await db.from("run").select("type").eq("id", runId).single()).data?.type).toBe("baseline");
+  });
 });
