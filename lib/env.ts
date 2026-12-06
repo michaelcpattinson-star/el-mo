@@ -40,7 +40,7 @@ const base = z.object({
   PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
 
   APP_URL: z.url().default("http://localhost:3000"),
-  EMAIL_FROM: z.string().default("AI Visibility <reports@example.com>"),
+  EMAIL_FROM: z.string().default("AskedFor <reports@example.com>"),
   /** Where admin notices go (monthly drafts ready, budget alerts). Optional in dev. */
   ADMIN_EMAIL: z.email().optional(),
   BOOKING_URL: z.url().default("https://calendly.com/"),

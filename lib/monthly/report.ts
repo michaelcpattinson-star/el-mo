@@ -1,4 +1,5 @@
 import type { TrendPoint } from "@/lib/dashboard";
+import { company } from "@/lib/company";
 import { escapeHtml } from "@/lib/html";
 
 export interface MonthlyData {
@@ -102,6 +103,8 @@ export function monthlyEmail(d: MonthlyData, opts: { intro: string; actions: str
     "",
     `See your dashboard: ${opts.dashboardUrl}`,
     "AI answers vary by person, wording and day, so we track the trend over weeks rather than any single answer.",
+    "",
+    `The ${company().BRAND_NAME} team`,
   ]
     .filter((l, i, a) => l !== "" || (i > 0 && a[i - 1] !== ""))
     .join("\n")
@@ -114,6 +117,7 @@ ${lines.slice(1).map(p).join("")}
 ${d.fixes.length ? `<p><strong>What we did this month</strong></p><ul>${d.fixes.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>` : ""}
 ${actions.length ? `<p><strong>${actionsHeading}</strong></p><ol>${actions.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ol>` : ""}
 <p><a href="${escapeHtml(opts.dashboardUrl)}" style="background:#0f6e6e;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">See your dashboard</a></p>
+<p>The ${escapeHtml(company().BRAND_NAME)} team</p>
 <p style="color:#5b6270;font-size:12px">AI answers vary by person, wording and day, so we track the trend over weeks rather than any single answer.</p>
 </body></html>`;
   return { subject, text, html };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { company } from "@/lib/company";
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -6,7 +7,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <header className="border-b border-border">
         <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
           <Link href="/" className="font-semibold">
-            El Mo
+            {company().BRAND_NAME}
           </Link>
           <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">
             Client login

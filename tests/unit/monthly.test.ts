@@ -50,6 +50,7 @@ describe("monthlyEmail", () => {
     expect(e.text).not.toContain("4. D");
     expect(e.html).toContain("Smile &lt;Dental&gt;");
     expect(e.html).not.toContain("<Dental>");
+    expect(e.text).toContain("The AskedFor team");
   });
 });
 
