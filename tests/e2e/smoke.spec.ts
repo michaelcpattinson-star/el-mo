@@ -19,3 +19,10 @@ test("Inngest endpoint is mounted", async ({ request }) => {
   const res = await request.get("/api/inngest");
   expect(res.ok()).toBeTruthy();
 });
+
+test("unknown pages show a friendly not-found page", async ({ page }) => {
+  const res = await page.goto("/no-such-page");
+  expect(res?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Check your clinic/ })).toBeVisible();
+});

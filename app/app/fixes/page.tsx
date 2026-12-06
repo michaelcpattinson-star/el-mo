@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Suspense } from "react";
 import { dateUK } from "@/components/admin/nav";
 import { requireClientUser } from "@/lib/supabase/server";
@@ -29,7 +30,7 @@ async function Fixes() {
 
 export default function FixesPage() {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Fixes />
     </Suspense>
   );

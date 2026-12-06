@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -92,7 +93,7 @@ function PaymentLinks({ lead }: { lead: { id: string; email: string } }) {
 
 export default function LeadPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Lead params={params} />
     </Suspense>
   );

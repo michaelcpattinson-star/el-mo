@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -59,7 +60,7 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Report params={params} />
     </Suspense>
   );

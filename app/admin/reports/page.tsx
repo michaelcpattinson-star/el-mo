@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { dateUK } from "@/components/admin/nav";
@@ -43,7 +44,7 @@ async function Reports({ searchParams }: { searchParams: Promise<{ sent?: string
 
 export default function ReportsPage({ searchParams }: { searchParams: Promise<{ sent?: string }> }) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );

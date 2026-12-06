@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -65,7 +66,7 @@ async function Library({ params, searchParams }: { params: Promise<{ id: string 
 
 export default function LibraryPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ type?: string }> }) {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+    <Suspense fallback={<PageSkeleton />}>
       <Library {...props} />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { dateUK, pounds } from "@/components/admin/nav";
@@ -47,7 +48,7 @@ export default function ClientsPage() {
   return (
     <>
       <h1 className="mb-4 text-2xl font-semibold">Clients</h1>
-      <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+      <Suspense fallback={<PageSkeleton />}>
         <Clients />
       </Suspense>
     </>

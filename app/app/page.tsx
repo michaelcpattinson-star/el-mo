@@ -1,3 +1,4 @@
+import { PageSkeleton } from "@/components/page-skeleton";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BarList } from "@/components/dashboard/bar-list";
@@ -108,7 +109,7 @@ async function Dashboard() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Loading your dashboard…</p>}>
+    <Suspense fallback={<PageSkeleton label="Loading your dashboard" />}>
       <Dashboard />
     </Suspense>
   );
