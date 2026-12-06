@@ -1,0 +1,19 @@
+/**
+ * Company details for the privacy notice, terms and footer. Kept apart from lib/env.ts so these
+ * static pages build without database or API settings. Placeholders show until the values are set.
+ */
+const val = (key: string, fallback: string) => {
+  const v = process.env[key]?.trim();
+  return v ? v : fallback;
+};
+
+export function company() {
+  return {
+    BRAND_NAME: val("BRAND_NAME", "El Mo"),
+    COMPANY_NAME: val("COMPANY_NAME", "[COMPANY NAME LTD]"),
+    COMPANY_NUMBER: val("COMPANY_NUMBER", "[COMPANY NUMBER]"),
+    COMPANY_ADDRESS: val("COMPANY_ADDRESS", "[REGISTERED ADDRESS]"),
+    ICO_REGISTRATION: val("ICO_REGISTRATION", "[ICO REGISTRATION NUMBER]"),
+    CONTACT_EMAIL: val("CONTACT_EMAIL", "[CONTACT EMAIL]"),
+  };
+}

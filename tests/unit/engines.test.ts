@@ -96,3 +96,19 @@ describe("kindFromStatus", () => {
     expect([401, 429, 504, 500, 400].map(kindFromStatus)).toEqual(["auth", "rate_limited", "timeout", "unavailable", "bad_response"]);
   });
 });
+
+describe("cleanCitations", async () => {
+  const { cleanCitations } = await import("@/lib/engines/types");
+  it("drops non-web links and duplicates", () => {
+    expect(
+      cleanCitations([
+        { url: "javascript:alert(1)", title: "x" },
+        { url: "data:text/html,hi" },
+        { url: "not a url" },
+        { url: "https://clinic.co.uk/a", title: "A" },
+        { url: "https://clinic.co.uk/a", title: "A again" },
+        { url: "http://old.example/b", title: null },
+      ]),
+    ).toEqual([{ url: "https://clinic.co.uk/a", title: "A" }, { url: "http://old.example/b" }]);
+  });
+});

@@ -6,7 +6,7 @@ import { dateUK } from "@/components/admin/nav";
 import { paymentLinkFor } from "@/lib/billing/stripe";
 import { env } from "@/lib/env";
 import { requireAdmin } from "@/lib/supabase/server";
-import { convertLeadToClient, updateLeadStatus } from "../../actions";
+import { convertLeadToClient, eraseLead, updateLeadStatus } from "../../actions";
 
 const STATUSES = ["new", "contacted", "call_booked", "won", "lost"] as const;
 
@@ -60,6 +60,19 @@ async function Lead({ params }: { params: Promise<{ id: string }> }) {
           </label>
           <button className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Convert to client</button>
         </form>
+      )}
+      {!lead.is_client && (
+        <details className="rounded-card border border-danger/40 p-4">
+          <summary className="cursor-pointer font-semibold text-danger">Delete this lead&apos;s data</summary>
+          <form action={eraseLead} className="mt-3 space-y-3 text-sm">
+            <input type="hidden" name="leadId" value={lead.id} />
+            <p>Use this when someone asks us to delete their data. It removes their email and, if no one else asked about this clinic, the clinic and its free checks. It can&apos;t be undone.</p>
+            <label className="flex items-center gap-2">
+              <input type="checkbox" name="confirm" value="yes" required /> I understand this can&apos;t be undone
+            </label>
+            <button className="rounded-lg bg-danger px-4 py-2 font-semibold text-white">Delete permanently</button>
+          </form>
+        </details>
       )}
     </div>
   );

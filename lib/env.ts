@@ -47,6 +47,8 @@ const base = z.object({
   IP_HASH_SALT: z.string().min(8).default("local-dev-salt-change-me"),
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
+  /** Google Places lookups cost money, so cap them per IP too (several tries per check are normal). */
+  PLACES_SEARCHES_PER_IP_PER_DAY: z.coerce.number().int().positive().default(20),
   FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
 
   /** Stripe. Without these the payment link and webhook are switched off. */
@@ -78,7 +80,9 @@ export const envSchema = base.superRefine((env, ctx) => {
 export type Env = z.infer<typeof envSchema>;
 
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+  // An empty value (e.g. `ADMIN_EMAIL=` copied from .env.example) means "not set", so defaults apply.
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  const result = envSchema.safeParse(cleaned);
   if (!result.success) {
     const lines = result.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
     throw new Error(`Invalid environment configuration:\n${lines.join("\n")}`);

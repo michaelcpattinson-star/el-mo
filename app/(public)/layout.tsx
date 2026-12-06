@@ -14,8 +14,12 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-border py-6 text-center text-sm text-muted-foreground">
-        AI answers vary from person to person. Results are a sample, not a guarantee.
+      <footer className="border-t border-border px-4 py-6 text-center text-sm text-muted-foreground">
+        <p>AI answers vary from person to person. Results are a sample, not a guarantee.</p>
+        <nav aria-label="Legal" className="mt-2 flex justify-center gap-4">
+          <Link href="/privacy" className="inline-block py-2 underline">Privacy</Link>
+          <Link href="/terms" className="inline-block py-2 underline">Terms</Link>
+        </nav>
       </footer>
     </>
   );

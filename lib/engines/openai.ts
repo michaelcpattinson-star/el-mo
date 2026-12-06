@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, type EngineAdapter, EngineError, engineFetch } from "./types";
 
 /** OpenAI Responses API with the web_search tool, located in the business's town. */
 const ResponseSchema = z.object({
@@ -54,7 +54,7 @@ export function parseOpenAIResponse(json: unknown, opts: { model: string; costPe
   const textParts = parts.filter((p) => p.type === "output_text");
   const text = textParts.map((p) => p.text ?? "").join("\n").trim();
   if (!text) throw new EngineError("openai", "bad_response", "empty answer");
-  const citations = dedupe(
+  const citations = cleanCitations(
     textParts.flatMap((p) =>
       (p.annotations ?? [])
         .filter((a) => a.type === "url_citation" && a.url)
@@ -64,7 +64,3 @@ export function parseOpenAIResponse(json: unknown, opts: { model: string; costPe
   return { text, citations, model: parsed.data.model ?? opts.model, costPence: opts.costPence };
 }
 
-function dedupe<T extends { url: string }>(items: T[]): T[] {
-  const seen = new Set<string>();
-  return items.filter((i) => (seen.has(i.url) ? false : (seen.add(i.url), true)));
-}
