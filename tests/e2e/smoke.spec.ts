@@ -6,12 +6,14 @@ test("landing page shows the core question", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Check my AI visibility" })).toBeVisible();
 });
 
-test("client and admin areas render", async ({ page }) => {
-  await page.goto("/app");
-  await expect(page.getByRole("heading", { name: "Your AI visibility" })).toBeVisible();
-  await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Leads and clients" })).toBeVisible();
-});
+for (const area of ["/app", "/app/fixes", "/admin", "/admin/clients"]) {
+  test(`signed-out visitors to ${area} are sent to sign in`, async ({ page }) => {
+    await page.goto(area);
+    await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(area)}`));
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByLabel(/email/i)).toBeVisible();
+  });
+}
 
 test("Inngest endpoint is mounted", async ({ request }) => {
   const res = await request.get("/api/inngest");

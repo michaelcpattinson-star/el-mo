@@ -33,6 +33,9 @@ do $$ begin
   assert (select count(*) from client) = 1, 'client A should see 1 client row';
   assert (select count(*) from run) = 1, 'client A should see only its weekly run, not free checks or B';
   assert (select count(*) from lead) = 0, 'clients must not see leads';
+  assert (select count(*) from lead_overview) = 0, 'clients must not see leads through the view';
+  assert (select count(*) from client_overview) = 1, 'client A should see only its own overview row';
+  assert (select count(*) from check_request) = 0, 'clients must not see check requests';
 end $$;
 do $$ begin
   begin
@@ -49,6 +52,8 @@ do $$ begin
   assert (select count(*) from business) = 2, 'admin should see all businesses';
   assert (select count(*) from run) = 3, 'admin should see all runs';
   assert (select count(*) from lead) = 1, 'admin should see leads';
+  assert (select count(*) from lead_overview) = 1, 'admin should see leads through the view';
+  assert (select count(*) from client_overview) = 2, 'admin should see all clients';
 end $$;
 
 reset role;

@@ -12,6 +12,7 @@
   --success: #1f7a3d;
   --warning: #9a5b00;
   --danger: #b42318;
+  --chart-1: #257de0;
   --radius: 0.75rem;
 }
 
@@ -26,6 +27,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  --color-chart-1: var(--chart-1);
   --radius-card: var(--radius);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
