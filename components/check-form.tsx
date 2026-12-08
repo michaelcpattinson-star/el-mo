@@ -105,7 +105,7 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
       {turnstileSiteKey && <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
 
       {step === "form" && (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Business name" id="name">
             <input id="name" required minLength={2} maxLength={120} value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="e.g. Parkside Dental Care" />
           </Field>
@@ -124,7 +124,7 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
           <Field label="Website (optional)" id="website">
             <input id="website" type="text" inputMode="url" maxLength={300} value={website} onChange={(e) => setWebsite(e.target.value)} className={inputCls} placeholder="yourclinic.co.uk" />
           </Field>
-          <button type="submit" disabled={busy} className={buttonCls}>
+          <button type="submit" disabled={busy} className={`${buttonCls} sm:col-span-2`}>
             {busy ? "Finding your business…" : "Check my AI visibility"}
           </button>
         </div>
@@ -137,14 +137,14 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
           <ul className="space-y-2">
             {candidates.map((c) => (
               <li key={c.placeId}>
-                <button type="button" disabled={step === "submitting"} onClick={() => start(c)} className="w-full border border-foreground/30 bg-background p-3 text-left hover:border-primary hover:bg-muted/50 disabled:opacity-50">
+                <button type="button" disabled={step === "submitting"} onClick={() => start(c)} className="w-full rounded-md border border-border bg-background p-3 text-left hover:border-foreground disabled:opacity-50">
                   <span className="block font-medium">{c.name}</span>
                   <span className="block text-sm text-muted-foreground">{c.address || c.town}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <button type="button" disabled={step === "submitting"} onClick={() => start(manualCandidate())} className="min-h-11 py-2 text-left text-sm text-primary underline disabled:opacity-50">
+          <button type="button" disabled={step === "submitting"} onClick={() => start(manualCandidate())} className="min-h-11 py-2 text-left text-sm underline disabled:opacity-50">
             {candidates.length ? "None of these. Use the details I typed" : `Run the check for ${name}, ${town}`}
           </button>
           <div>
@@ -166,8 +166,8 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   );
 }
 
-const inputCls = "mt-1 min-h-11 w-full rounded-[3px] border border-foreground/35 bg-white px-3 py-2 text-base focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25";
-const buttonCls = "min-h-12 w-full bg-primary px-4 py-3 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60";
+const inputCls = "mt-1 min-h-11 w-full rounded-md border border-stone-300 bg-background px-3 py-2 text-base focus:border-foreground focus:outline-none focus:ring-4 focus:ring-foreground/10";
+const buttonCls = "min-h-12 w-full rounded-md bg-primary px-4 py-3 font-medium text-primary-foreground hover:bg-primary/85 disabled:opacity-60";
 
 function Field({ label, id, children }: { label: string; id: string; children: React.ReactNode }) {
   return (

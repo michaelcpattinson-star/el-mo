@@ -38,6 +38,18 @@ async function Prompt({ params }: { params: Promise<{ id: string }> }) {
                 ))}
               </ol>
             )}
+            {a.searchQueries.length > 0 && (
+              <div className="mt-3 text-sm">
+                <p className="text-muted-foreground">Searched the web for:</p>
+                <ul className="mt-1 flex flex-wrap gap-1.5">
+                  {a.searchQueries.map((q) => (
+                    <li key={q} className="rounded-md bg-muted px-2 py-0.5 font-mono text-xs">
+                      {q}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {a.rawText && (
               <details className="mt-2 text-sm">
                 <summary className="cursor-pointer text-muted-foreground">Read the full answer</summary>

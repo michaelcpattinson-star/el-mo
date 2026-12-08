@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanCitations, type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, type EngineAdapter, EngineError, engineFetch, responsesApiQueries } from "./types";
 
 /** OpenAI Responses API with the web_search tool, located in the business's town. */
 const ResponseSchema = z.object({
@@ -7,6 +7,7 @@ const ResponseSchema = z.object({
   output: z.array(
     z.object({
       type: z.string(),
+      action: z.unknown().optional(),
       content: z
         .array(
           z.object({
@@ -52,7 +53,10 @@ export function parseOpenAIResponse(json: unknown, opts: { model: string; costPe
   const parts = parsed.data.output.filter((o) => o.type === "message").flatMap((o) => o.content ?? []);
   if (parts.some((p) => p.type === "refusal")) throw new EngineError("openai", "refused", "model refused", false);
   const textParts = parts.filter((p) => p.type === "output_text");
-  const text = textParts.map((p) => p.text ?? "").join("\n").trim();
+  const text = textParts
+    .map((p) => p.text ?? "")
+    .join("\n")
+    .trim();
   if (!text) throw new EngineError("openai", "bad_response", "empty answer");
   const citations = cleanCitations(
     textParts.flatMap((p) =>
@@ -61,6 +65,11 @@ export function parseOpenAIResponse(json: unknown, opts: { model: string; costPe
         .map((a) => ({ url: a.url!, title: a.title })),
     ),
   );
-  return { text, citations, model: parsed.data.model ?? opts.model, costPence: opts.costPence };
+  return {
+    text,
+    citations,
+    searchQueries: responsesApiQueries(parsed.data.output),
+    model: parsed.data.model ?? opts.model,
+    costPence: opts.costPence,
+  };
 }
-

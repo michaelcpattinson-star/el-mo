@@ -77,10 +77,10 @@ export function AuditPanel({ runId, bookingUrl }: { runId: string; bookingUrl: s
         </table>
       </section>
       <section className="flex flex-col gap-3 sm:flex-row">
-        <a href={bookingUrl} className="bg-primary px-4 py-3 text-center font-semibold text-primary-foreground hover:bg-primary/90">
+        <a href={bookingUrl} className="rounded-md bg-primary px-4 py-3 text-center font-medium text-primary-foreground hover:bg-primary/85">
           Book a free 15-minute call
         </a>
-        <a href={`/report/${runId}/pdf`} className="border border-foreground/40 px-4 py-3 text-center font-semibold hover:border-primary">
+        <a href={`/report/${runId}/pdf`} className="rounded-md border border-border px-4 py-3 text-center font-semibold hover:border-primary">
           Download PDF
         </a>
       </section>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckForm } from "@/components/check-form";
+import { SampleReport } from "@/components/marketing/sample-report";
 import { company } from "@/lib/company";
 
 /** The free check's questions, as seeded in supabase/seed.sql (free_check, dental_aesthetics). Keep in step. */
@@ -21,7 +22,7 @@ function Question({ text }: { text: string }) {
   return (
     <>
       {before}
-      <span className="whitespace-nowrap border-b border-dashed border-foreground/50">your town</span>
+      <span className="whitespace-nowrap rounded bg-accent-soft px-1 text-accent">your town</span>
       {after}
     </>
   );
@@ -34,11 +35,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Why might my result differ from what I see when I ask ChatGPT myself?",
-    a: "Because the answers move about. They depend on the exact wording, the day, whether the assistant searched the web that time, and sometimes on who is asking and where. One answer on your phone tells you very little. That's why the check asks 30 times and counts.",
+    a: "Because the answers move about. They depend on the exact wording, the day, whether the assistant searched the web that time, and sometimes on who is asking and where. One answer on your phone tells you very little. That's why the check asks 50 times and counts.",
   },
   {
     q: "Which AI assistants do you check?",
-    a: "ChatGPT, Gemini and Perplexity. We ask each one through its maker's own API with web search turned on, which is the nearest we can get to what a patient sees in the app.",
+    a: "ChatGPT, Gemini, Perplexity, Claude and Grok. We ask each one through its maker's own API with web search turned on, which is the nearest we can get to what a patient sees in the app. Meta AI and Microsoft Copilot don't yet offer a way to ask them like that from the UK, so they're not in the check. We'll add them when they do.",
   },
   {
     q: "We're an aesthetics clinic, not a dental practice. Is it still worth running?",
@@ -60,56 +61,84 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
 ];
 
 export default function HomePage() {
+  const brand = company().BRAND_NAME;
   return (
     <>
-      <section className="mx-auto grid max-w-6xl gap-10 px-5 pb-14 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-        <div>
-          <p className="text-sm font-medium text-primary">
-            For private dental practices and aesthetics clinics in the UK
-          </p>
-          <h1 className="mt-3 text-4xl leading-[1.08] sm:text-6xl">Does ChatGPT recommend your clinic?</h1>
-          <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed">
-            <p>
-              Some patients have stopped scrolling through Google results. They ask ChatGPT which dentist in town is
-              good with nervous patients, or where to get Invisalign, and it gives them two or three names.
+      <section className="bg-grid border-b border-border">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-12 px-5 pb-16 pt-12 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:pb-20">
+          <div>
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-background px-3 py-1 font-mono text-xs text-muted-foreground">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-accent" />
+              AI search visibility for UK dental and aesthetics clinics
             </p>
-            <p className="text-muted-foreground">
-              The free check puts 10 of those questions to ChatGPT, Gemini and Perplexity with your town filled in, then
-              counts how often you come up and who gets named instead.
+            <h1 className="mt-5 text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-[4.1rem]">
+              Does ChatGPT recommend your clinic?
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Patients ask ChatGPT which dentist is good with nervous patients, or where to get Invisalign, and it
+              answers with two or three names. The free check puts 10 of those questions to ChatGPT, Gemini, Perplexity,
+              Claude and Grok, all about your town and shows you who gets named.
             </p>
-          </div>
-        </div>
 
-        <div
-          id="check"
-          className="scroll-mt-6 self-start border border-foreground/80 bg-background p-5 shadow-[6px_6px_0_0_var(--border)] sm:p-7"
-        >
-          <h2 className="text-2xl">Run the free check</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Takes about 2 minutes. No sign-up to see your score.</p>
-          <CheckForm turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+            <div
+              id="check"
+              className="mt-8 scroll-mt-24 rounded-xl border border-border bg-background p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] sm:p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="text-lg">Run the free check</h2>
+                <p className="font-mono text-xs text-muted-foreground">About 2 minutes · no sign-up</p>
+              </div>
+              <CheckForm turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
+            </div>
+          </div>
+
+          <div className="lg:pt-14">
+            <SampleReport />
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="example-heading" className="border-y border-border bg-muted/70">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
-          <div>
-            <h2 id="example-heading" className="text-3xl">
-              What the patient sees
-            </h2>
-            <p className="mt-4 leading-relaxed">
-              There&apos;s no page two. The assistant picks a handful of clinics, says a line about each and moves on.
-              If you&apos;re not in that handful, the patient never hears of you.
-            </p>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Illustration only. We&apos;ve blanked out the clinic names, but this is roughly how these answers read.
-            </p>
-          </div>
+      <section aria-label="What each check covers" className="border-b border-border">
+        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-border sm:grid-cols-4">
+          {[
+            ["Assistants asked", "ChatGPT, Gemini, Perplexity, Claude, Grok"],
+            ["Patient questions", "10 per check"],
+            ["Answers read", "50 per check"],
+            ["Patient data needed", "None"],
+          ].map(([k, v]) => (
+            <div key={k} className="bg-background px-5 py-6">
+              <dt className="font-mono text-xs text-muted-foreground">{k}</dt>
+              <dd className="mt-1 font-medium">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-          <figure className="space-y-4 text-[0.95rem] leading-relaxed">
-            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-foreground px-4 py-2.5 text-background">
+      <section
+        aria-labelledby="example-heading"
+        className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16"
+      >
+        <div className="lg:pt-4">
+          <p className="font-mono text-xs text-accent">The problem</p>
+          <h2 id="example-heading" className="mt-3 text-3xl sm:text-4xl">
+            There&apos;s no page two in an AI answer
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+            The assistant picks a handful of clinics, says a line about each and moves on. If you&apos;re not in that
+            handful, the patient never hears of you, however good your reviews are.
+          </p>
+          <p className="mt-4 text-sm text-muted-foreground">
+            The answer on the right is an illustration. We&apos;ve hidden the clinic names, but this is roughly how
+            these answers read.
+          </p>
+        </div>
+
+        <figure className="rounded-xl border border-border bg-muted/50 p-4 sm:p-6">
+          <div className="space-y-4 text-[0.95rem] leading-relaxed">
+            <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-foreground px-4 py-2.5 text-background">
               Who is the best private dentist in Harrogate?
             </p>
-            <div className="max-w-[92%] rounded-2xl rounded-bl-sm border border-border bg-background px-4 py-3">
+            <div className="max-w-[94%] rounded-2xl rounded-bl-md border border-border bg-background px-4 py-3 shadow-sm">
               <p>A few private practices in Harrogate are well reviewed:</p>
               <ol className="mt-2 list-decimal space-y-1.5 pl-5">
                 <li>
@@ -124,106 +153,162 @@ export default function HomePage() {
               </ol>
               <p className="mt-2">It&apos;s worth checking each practice&apos;s website for current fees.</p>
             </div>
-            <figcaption className="sr-only">
-              An example AI assistant answer naming three clinics, with the names hidden.
-            </figcaption>
-          </figure>
+          </div>
+          <figcaption className="sr-only">
+            An example AI assistant answer naming three clinics, with the names hidden.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="how" aria-labelledby="how-heading" className="scroll-mt-20 border-y border-border bg-muted/40">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <p className="font-mono text-xs text-accent">How the check works</p>
+          <h2 id="how-heading" className="mt-3 max-w-2xl text-3xl sm:text-4xl">
+            50 real answers, read and counted
+          </h2>
+          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            <Step n={1} title="Find the right clinic">
+              We look you up on Google Maps first, so we check your practice and not one with a similar name two
+              counties away.
+            </Step>
+            <Step n={2} title="Ask the assistants">
+              ChatGPT, Gemini, Perplexity, Claude and Grok each get the same 10 questions, with your town filled in.
+            </Step>
+            <Step n={3} title="Read every answer">
+              Each one is checked for whether you&apos;re named and who is named instead. 50 answers means one odd reply
+              can&apos;t skew the result much.
+            </Step>
+            <Step n={4} title="Score and report">
+              Your score out of 100 shows straight away. Leave an email for the full report and a short list of fixes.
+            </Step>
+          </ol>
         </div>
       </section>
 
-      <section id="how" aria-labelledby="how-heading" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-14">
-        <h2 id="how-heading" className="text-3xl">
-          How the check works
-        </h2>
-        <div className="mt-8 grid gap-12 lg:grid-cols-2">
-          <ol className="space-y-6">
-            <Step n={1}>
-              You give us the clinic&apos;s name and town. We look it up on Google Maps first, so we&apos;re checking
-              your practice and not one with a similar name two counties away.
-            </Step>
-            <Step n={2}>We ask ChatGPT, Gemini and Perplexity each of the 10 questions listed here.</Step>
-            <Step n={3}>
-              Every answer gets read for whether your clinic is named, and which clinics are named instead. 30 answers,
-              so one odd reply can&apos;t skew the result much.
-            </Step>
-            <Step n={4}>
-              Your score out of 100 shows on screen. If you want the full report, with the answers and a short list of
-              changes to make, leave an email and we&apos;ll send it.
-            </Step>
-          </ol>
+      <section
+        id="questions"
+        aria-labelledby="questions-heading"
+        className="mx-auto grid max-w-6xl scroll-mt-20 gap-10 px-5 py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16"
+      >
+        <div>
+          <p className="font-mono text-xs text-accent">The questions</p>
+          <h2 id="questions-heading" className="mt-3 text-3xl sm:text-4xl">
+            What we ask, word for word
+          </h2>
+          <p className="mt-4 leading-relaxed text-muted-foreground">
+            Written the way a patient would type them. No tricks, no leading questions, and your clinic&apos;s name is
+            never in the question.
+          </p>
+        </div>
+        <ol className="divide-y divide-border rounded-xl border border-border">
+          {QUESTIONS.map((q, i) => (
+            <li key={q} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 px-4 py-3 text-[0.95rem]">
+              <span className="pt-0.5 font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <Question text={q} />
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
+      <section aria-labelledby="after-heading" className="border-y border-border bg-muted/40">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h3 className="text-lg">The 10 questions</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Written the way a patient would type them.</p>
-            <ol className="mt-4 list-decimal space-y-2 pl-6 marker:text-muted-foreground">
-              {QUESTIONS.map((q) => (
-                <li key={q}>
-                  <Question text={q} />
-                </li>
-              ))}
-            </ol>
+            <p className="font-mono text-xs text-accent">After the check</p>
+            <h2 id="after-heading" className="mt-3 text-3xl sm:text-4xl">
+              If the result isn&apos;t what you hoped, we fix it
+            </h2>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              {brand} also runs as a monthly service. We do the groundwork that makes an assistant more likely to
+              mention you, then ask the same questions the same way every month so you can see whether anything moved.
+            </p>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              We can&apos;t promise ChatGPT will recommend you. Nobody honestly can, whatever they tell you.
+            </p>
+          </div>
+          <ul className="divide-y divide-border self-start rounded-xl border border-border bg-background">
+            {[
+              ["Google Business Profile", "Categories, services, description and photos sorted out properly."],
+              ["Directory listings", "Your details right and consistent on the sites these assistants read."],
+              ["Website pages", "Pages and FAQs that answer what patients actually ask, with the right schema markup."],
+              ["Reviews", "Simple request emails and texts so happy patients leave one."],
+              ["Monthly tracking", "The same questions every month, and a short report on what changed."],
+            ].map(([t, d]) => (
+              <li key={t} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-3 px-5 py-4">
+                <svg viewBox="0 0 20 20" aria-hidden className="mt-0.5 h-4 w-4 text-accent">
+                  <path
+                    d="m4.5 10.5 3.5 3.5 7.5-8"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <div>
+                  <p className="font-medium">{t}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="faq" aria-labelledby="faq-heading" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+          <div>
+            <p className="font-mono text-xs text-accent">FAQ</p>
+            <h2 id="faq-heading" className="mt-3 text-3xl sm:text-4xl">
+              Questions clinic owners ask us
+            </h2>
+          </div>
+          <div className="divide-y divide-border border-y border-border">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <span
+                    aria-hidden
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border text-muted-foreground group-open:rotate-45 motion-safe:transition-transform"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="pb-5 leading-relaxed text-muted-foreground">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="after-heading" className="mx-auto max-w-6xl px-5 py-6">
-        <div className="max-w-2xl border-l-2 border-primary pl-6">
-          <h2 id="after-heading" className="text-3xl">
-            If the result isn&apos;t what you hoped
-          </h2>
-          <div className="mt-4 space-y-4 leading-relaxed">
-            <p>
-              {company().BRAND_NAME} also runs as a monthly service. We do the groundwork that makes an assistant more
-              likely to mention you: sorting out your Google Business Profile, getting your listings right on the
-              directories these tools read, adding pages to your site that answer what patients ask, and helping you
-              collect more reviews.
-            </p>
-            <p>
-              We can&apos;t promise ChatGPT will recommend you. Nobody honestly can. What you do get is the same
-              questions asked the same way every month, so you can see for yourself whether anything has moved.
+      <section className="px-5 pb-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-grid px-6 py-10 sm:flex-row sm:items-center sm:px-10">
+          <div>
+            <h2 className="text-2xl sm:text-3xl">See what the assistants say about you</h2>
+            <p className="mt-2 text-muted-foreground">
+              Free, about 2 minutes, and you see the score before we ask for anything.
             </p>
           </div>
           <Link
             href="#check"
-            className="mt-6 inline-flex min-h-11 items-center bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-md bg-primary px-5 font-medium text-primary-foreground hover:bg-primary/85"
           >
-            Start with the free check
+            Run the free check
           </Link>
-        </div>
-      </section>
-
-      <section aria-labelledby="faq-heading" className="mx-auto max-w-6xl px-5 py-14">
-        <h2 id="faq-heading" className="text-3xl">
-          Questions clinic owners ask us
-        </h2>
-        <div className="mt-6 max-w-3xl divide-y divide-border border-y border-border">
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className="group py-1">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
-                {q}
-                <span
-                  aria-hidden
-                  className="shrink-0 font-serif text-xl text-primary group-open:rotate-45 motion-safe:transition-transform"
-                >
-                  +
-                </span>
-              </summary>
-              <p className="pb-4 leading-relaxed text-muted-foreground">{a}</p>
-            </details>
-          ))}
         </div>
       </section>
     </>
   );
 }
 
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
+function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <li className="grid grid-cols-[2.5rem_1fr] gap-3">
-      <span aria-hidden className="font-serif text-3xl leading-none text-primary">
-        {n}
-      </span>
-      <p className="leading-relaxed">{children}</p>
+    <li className="border-t border-foreground pt-4">
+      <p className="font-mono text-xs text-muted-foreground">Step {n}</p>
+      <h3 className="mt-2 text-lg">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{children}</p>
     </li>
   );
 }
@@ -232,7 +317,7 @@ function Step({ n, children }: { n: number; children: React.ReactNode }) {
 function Redacted() {
   return (
     <>
-      <span aria-hidden className="inline-block h-[0.95em] w-28 rounded-[2px] bg-foreground align-[-0.1em]" />
+      <span aria-hidden className="inline-block h-[0.95em] w-28 rounded-[3px] bg-foreground/85 align-[-0.1em]" />
       <span className="sr-only">A clinic</span>
     </>
   );

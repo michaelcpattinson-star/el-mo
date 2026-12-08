@@ -1,5 +1,14 @@
-export const ENGINE_IDS = ["openai", "gemini", "perplexity"] as const;
+export const ENGINE_IDS = ["openai", "gemini", "perplexity", "claude", "grok"] as const;
 export type EngineId = (typeof ENGINE_IDS)[number];
+
+/** What patients call each assistant. */
+export const ENGINE_LABELS: Record<EngineId, string> = {
+  openai: "ChatGPT",
+  gemini: "Gemini",
+  perplexity: "Perplexity",
+  claude: "Claude",
+  grok: "Grok",
+};
 
 export interface AskLocation {
   town: string;
@@ -14,6 +23,8 @@ export interface Citation {
 export interface EngineAnswer {
   text: string;
   citations: Citation[];
+  /** Web searches the engine ran before answering, when its API reports them. */
+  searchQueries?: string[];
   model: string;
   /** Estimated cost of the call in pence (GBP). */
   costPence: number;
@@ -65,7 +76,8 @@ export async function engineFetch(
     res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch (err) {
     const name = err instanceof Error ? err.name : "";
-    if (name === "TimeoutError" || name === "AbortError") throw new EngineError(engine, "timeout", `no response in ${timeoutMs}ms`);
+    if (name === "TimeoutError" || name === "AbortError")
+      throw new EngineError(engine, "timeout", `no response in ${timeoutMs}ms`);
     throw new EngineError(engine, "unavailable", err instanceof Error ? err.message : String(err));
   }
   if (!res.ok) {
@@ -96,4 +108,28 @@ export function cleanCitations(items: { url: string; title?: string | null }[]):
     out.push(i.title ? { url: i.url, title: i.title } : { url: i.url });
   }
   return out;
+}
+
+/** Trimmed, de-duplicated search strings, capped so a chatty engine can't bloat the row. */
+export function cleanQueries(items: unknown[]): string[] {
+  const out: string[] = [];
+  for (const q of items) {
+    if (typeof q !== "string") continue;
+    const t = q.trim().slice(0, 300);
+    if (t && !out.includes(t)) out.push(t);
+    if (out.length >= 20) break;
+  }
+  return out;
+}
+
+/** Queries from Responses-API style output (OpenAI and xAI): web_search_call items with action.query or action.queries. */
+export function responsesApiQueries(output: { type: string; action?: unknown }[]): string[] {
+  return cleanQueries(
+    output
+      .filter((o) => o.type === "web_search_call")
+      .flatMap((o) => {
+        const a = (o.action ?? {}) as { query?: unknown; queries?: unknown };
+        return [a.query, ...(Array.isArray(a.queries) ? a.queries : [])];
+      }),
+  );
 }

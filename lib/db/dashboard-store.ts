@@ -11,6 +11,8 @@ export interface LatestAnswer {
   status: string;
   rawText: string | null;
   citations: { url: string; title?: string }[];
+  /** What the assistant searched the web for before answering. */
+  searchQueries: string[];
   mentions: { entityName: string; isTarget: boolean; position: number }[];
 }
 
@@ -60,7 +62,7 @@ export async function loadDashboard(db: SupabaseClient, clientId: string) {
 export async function loadRunAnswers(db: SupabaseClient, runId: string, promptId?: string): Promise<LatestAnswer[]> {
   let q = db
     .from("answer")
-    .select("id, prompt_id, prompt_text, engine, status, raw_text, citations, mention(entity_name, is_target, position)")
+    .select("id, prompt_id, prompt_text, engine, status, raw_text, citations, search_queries, mention(entity_name, is_target, position)")
     .eq("run_id", runId);
   if (promptId) q = q.eq("prompt_id", promptId);
   const { data, error } = await q;
@@ -73,6 +75,7 @@ export async function loadRunAnswers(db: SupabaseClient, runId: string, promptId
     status: a.status,
     rawText: a.raw_text,
     citations: (a.citations ?? []) as LatestAnswer["citations"],
+    searchQueries: (a.search_queries ?? []) as string[],
     mentions: ((a.mention ?? []) as { entity_name: string; is_target: boolean; position: number }[])
       .map((m) => ({ entityName: m.entity_name, isTarget: m.is_target, position: m.position }))
       .sort((x, y) => x.position - y.position),

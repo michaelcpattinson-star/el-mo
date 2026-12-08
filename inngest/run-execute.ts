@@ -1,7 +1,7 @@
 import { createClaudeExtractor, createHeuristicExtractor } from "@/lib/analysis/extract";
 import { createRunRepo } from "@/lib/db/run-repo";
 import { serviceDb } from "@/lib/db/service";
-import { getEngines, ENGINE_IDS, type EngineId } from "@/lib/engines";
+import { activeEngines, engineCostPence, getEngines, type EngineId } from "@/lib/engines";
 import { env } from "@/lib/env";
 import { askAndAnalyse, batchFitsBudget, buildTasks, chunk, finalise, type AnswerRecord } from "@/lib/runs/execute";
 import { track } from "@/lib/analytics-server";
@@ -9,7 +9,7 @@ import { inngest } from "./client";
 
 export const RUN_REQUESTED = "run/requested";
 
-/** Max engine calls in flight per run (spread across the three engines). */
+/** Max engine calls in flight per run (spread across the engines). */
 const BATCH_SIZE = 9;
 
 /**
@@ -36,10 +36,9 @@ export const runExecute = inngest.createFunction(
 
     const engines = getEngines(e);
     const extractor = e.MOCK_ENGINES ? createHeuristicExtractor() : createClaudeExtractor({ model: e.ANALYSIS_MODEL });
-    const costOf = (engine: EngineId) =>
-      e.MOCK_ENGINES ? 0 : { openai: e.OPENAI_COST_PENCE, gemini: e.GEMINI_COST_PENCE, perplexity: e.PERPLEXITY_COST_PENCE }[engine];
+    const costOf = (engine: EngineId) => engineCostPence(e, engine);
     const target = { name: loaded.business.name, town: loaded.business.town, website: loaded.business.website };
-    const tasks = buildTasks(loaded.prompts, [...ENGINE_IDS]);
+    const tasks = buildTasks(loaded.prompts, activeEngines(e));
 
     const records: AnswerRecord[] = [];
     let spent = 0;

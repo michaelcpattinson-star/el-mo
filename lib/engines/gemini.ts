@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanCitations, type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, engineFetch } from "./types";
 
 /** Gemini generateContent with Grounding with Google Search. The town is named in the prompt itself. */
 const ResponseSchema = z.object({
@@ -15,6 +15,7 @@ const ResponseSchema = z.object({
             groundingChunks: z
               .array(z.object({ web: z.object({ uri: z.string(), title: z.string().optional() }).optional() }))
               .optional(),
+            webSearchQueries: z.array(z.string()).optional(),
           })
           .optional(),
       }),
@@ -48,10 +49,21 @@ export function parseGeminiResponse(json: unknown, opts: { model: string; costPe
   if (candidate.finishReason && BLOCKED.has(candidate.finishReason)) {
     throw new EngineError("gemini", "refused", `finishReason ${candidate.finishReason}`, false);
   }
-  const text = (candidate.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  const text = (candidate.content?.parts ?? [])
+    .map((p) => p.text ?? "")
+    .join("")
+    .trim();
   if (!text) throw new EngineError("gemini", "bad_response", "empty answer");
   const citations = cleanCitations(
-    (candidate.groundingMetadata?.groundingChunks ?? []).flatMap((c) => (c.web ? [{ url: c.web.uri, title: c.web.title }] : [])),
+    (candidate.groundingMetadata?.groundingChunks ?? []).flatMap((c) =>
+      c.web ? [{ url: c.web.uri, title: c.web.title }] : [],
+    ),
   );
-  return { text, citations, model: parsed.data.modelVersion ?? opts.model, costPence: opts.costPence };
+  return {
+    text,
+    citations,
+    searchQueries: cleanQueries(candidate.groundingMetadata?.webSearchQueries ?? []),
+    model: parsed.data.modelVersion ?? opts.model,
+    costPence: opts.costPence,
+  };
 }

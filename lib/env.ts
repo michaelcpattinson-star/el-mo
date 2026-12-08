@@ -24,6 +24,8 @@ const base = z.object({
   GEMINI_API_KEY: z.string().optional(),
   PERPLEXITY_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
+  /** xAI key for Grok. Optional: without it, checks skip Grok. */
+  XAI_API_KEY: z.string().optional(),
   GOOGLE_PLACES_API_KEY: z.string().optional(),
 
   RESEND_API_KEY: z.string().optional(),
@@ -35,9 +37,14 @@ const base = z.object({
   OPENAI_MODEL: z.string().default("gpt-6.2-astra"),
   GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
   ANALYSIS_MODEL: z.string().default("claude-haiku-5-5"),
+  /** The Claude model asked as a patient would ask the Claude app. */
+  CLAUDE_MODEL: z.string().default("claude-sonnet-5-5"),
+  GROK_MODEL: z.string().default("grok-4.7"),
   OPENAI_COST_PENCE: z.coerce.number().nonnegative().default(2),
   GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(2),
   PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
+  CLAUDE_COST_PENCE: z.coerce.number().nonnegative().default(3),
+  GROK_COST_PENCE: z.coerce.number().nonnegative().default(2),
 
   APP_URL: z.url().default("http://localhost:3000"),
   EMAIL_FROM: z.string().default("AskedFor <reports@example.com>"),

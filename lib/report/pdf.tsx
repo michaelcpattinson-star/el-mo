@@ -2,7 +2,8 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import { company } from "@/lib/company";
 import type { AuditResult } from "@/lib/audit/types";
 import { ENGINE_LABELS, type CheckResult } from "@/lib/checks/result";
-import { ENGINE_IDS } from "@/lib/engines/types";
+import { ENGINE_IDS, type EngineId } from "@/lib/engines/types";
+import { naturalList } from "@/lib/text";
 
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#14161a" },
@@ -20,6 +21,7 @@ const STATUS_LABEL = { pass: "OK", warn: "Improve", fail: "Missing", skipped: "N
 
 export function ReportDocument({ result, audit, date }: { result: CheckResult; audit: AuditResult | null; date: string }) {
   const sum = result.summary;
+  const engines = ENGINE_IDS.filter((e): e is EngineId => e in result.progress);
   return (
     <Document title={`AI visibility report: ${result.business.name}`}>
       <Page size="A4" style={s.page}>
@@ -32,9 +34,9 @@ export function ReportDocument({ result, audit, date }: { result: CheckResult; a
           <View>
             <Text style={s.score}>{Math.round(sum.score)}/100</Text>
             <Text>
-              Named in {sum.mentionedIn} of {sum.answersOk} answers from ChatGPT, Gemini and Perplexity.
+              Named in {sum.mentionedIn} of {sum.answersOk} answers from {naturalList(engines.map((e) => ENGINE_LABELS[e]))}.
             </Text>
-            {ENGINE_IDS.map((e) => {
+            {engines.map((e) => {
               const es = result.byEngine[e];
               return (
                 <View key={e} style={s.row}>

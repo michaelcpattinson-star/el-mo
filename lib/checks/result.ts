@@ -1,6 +1,8 @@
 import { normalise } from "@/lib/analysis/match";
 import { summarise, summariseByEngine, topCompetitors, type ScoredAnswer, type ScoreSummary } from "@/lib/analysis/score";
-import { ENGINE_IDS, type EngineId } from "@/lib/engines/types";
+import { ENGINE_IDS, ENGINE_LABELS, type EngineId } from "@/lib/engines/types";
+
+export { ENGINE_LABELS };
 
 export interface ResultAnswerRow {
   engine: EngineId;
@@ -15,15 +17,14 @@ export interface CheckResult {
   status: "queued" | "running" | "completed" | "partial" | "failed";
   done: boolean;
   business: { name: string; town: string };
-  progress: Record<EngineId, { answered: number; failed: number; total: number }>;
+  /** One entry per engine asked in this run, in ENGINE_IDS order. */
+  progress: Partial<Record<EngineId, { answered: number; failed: number; total: number }>>;
   summary: ScoreSummary | null;
   byEngine: Partial<Record<EngineId, ScoreSummary>>;
   competitors: { name: string; mentions: number }[];
   example: { engine: EngineId; prompt: string; text: string; mentionsYou: boolean } | null;
   failedEngines: EngineId[];
 }
-
-export const ENGINE_LABELS: Record<EngineId, string> = { openai: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity" };
 
 /** Turn stored answers into what the results page shows. Pure, so it is unit tested. */
 export function buildCheckResult(input: {
@@ -32,6 +33,8 @@ export function buildCheckResult(input: {
   business: { name: string; town: string };
   promptsPerEngine: number;
   answers: ResultAnswerRow[];
+  /** Engines this run asks. Engines that already answered are always included. Defaults to all. */
+  engines?: readonly EngineId[];
 }): CheckResult {
   const { answers } = input;
   const scored: ScoredAnswer[] = answers.map((a) => {
@@ -44,8 +47,10 @@ export function buildCheckResult(input: {
     };
   });
 
+  const asked = new Set<EngineId>([...(input.engines ?? ENGINE_IDS), ...answers.map((a) => a.engine)]);
+  const runEngines = ENGINE_IDS.filter((e) => asked.has(e));
   const progress = Object.fromEntries(
-    ENGINE_IDS.map((e) => {
+    runEngines.map((e) => {
       const mine = answers.filter((a) => a.engine === e);
       return [e, { answered: mine.filter((a) => a.status !== "error").length, failed: mine.filter((a) => a.status === "error").length, total: input.promptsPerEngine }];
     }),
@@ -63,7 +68,7 @@ export function buildCheckResult(input: {
   const pick = missing ?? withYou ?? ok[0];
 
   const failedEngines = done
-    ? ENGINE_IDS.filter((e) => progress[e].failed > 0 && progress[e].answered === 0)
+    ? runEngines.filter((e) => progress[e]!.failed > 0 && progress[e]!.answered === 0)
     : [];
 
   return {
