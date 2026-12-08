@@ -8,7 +8,7 @@ const target = { name: "Smile Dental", town: "Harrogate", website: null };
 const task = { promptId: "p1", promptText: "Best dentist in Harrogate?", engine: "openai" as EngineId };
 const noSleep = () => Promise.resolve();
 
-function engines(openai: EngineAdapter): Record<EngineId, EngineAdapter> {
+function engines(openai: EngineAdapter): Partial<Record<EngineId, EngineAdapter>> {
   return { openai, gemini: createMockAdapter("gemini"), perplexity: createMockAdapter("perplexity") };
 }
 
@@ -92,7 +92,7 @@ describe("askAndAnalyse", () => {
 
 describe("finalise", () => {
   const rec = (status: AnswerRecord["status"], targetPosition: number | null, costPence = 1): AnswerRecord => ({
-    ...task, status, model: null, rawText: null, citations: [], error: null, costPence, mentions: [],
+    ...task, status, model: null, rawText: null, citations: [], searchQueries: [], error: null, costPence, mentions: [],
     scored: { engine: "openai", status, targetPosition, others: [] },
   });
 
@@ -115,9 +115,22 @@ describe("finalise", () => {
 
 describe("batchFitsBudget", () => {
   it("stops before a batch that would exceed the cap", () => {
-    const cost = (e: EngineId) => ({ openai: 2, gemini: 2, perplexity: 1 })[e];
+    const cost = (e: EngineId) => ({ openai: 2, gemini: 2, perplexity: 1, claude: 3, grok: 2 })[e];
     const batch = buildTasks([{ id: "a", text: "A" }], ["openai", "gemini", "perplexity"]);
     expect(batchFitsBudget(0, batch, cost, 5)).toBe(true);
     expect(batchFitsBudget(1, batch, cost, 5)).toBe(false);
+  });
+});
+
+describe("unconfigured engine", () => {
+  it("records an error instead of throwing", async () => {
+    const rec = await askAndAnalyse({ ...task, engine: "grok" }, { town: "Harrogate" }, {
+      engines: {},
+      extractor: createHeuristicExtractor(),
+      target: { name: "Smile Dental", town: "Harrogate", website: null },
+      sleep: noSleep,
+    });
+    expect(rec.status).toBe("error");
+    expect(rec.error).toMatch(/not configured/);
   });
 });

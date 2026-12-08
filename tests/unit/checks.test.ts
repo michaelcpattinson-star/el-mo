@@ -97,7 +97,7 @@ describe("buildCheckResult", () => {
     const r = buildCheckResult({ runId: "r", status: "running", business: { name: "Smile", town: "H" }, promptsPerEngine: 10, answers: [row("openai", ["A"])] });
     expect(r.done).toBe(false);
     expect(r.progress.openai).toEqual({ answered: 1, failed: 0, total: 10 });
-    expect(r.progress.gemini.answered).toBe(0);
+    expect(r.progress.gemini?.answered).toBe(0);
     expect(r.failedEngines).toEqual([]);
   });
 
@@ -130,4 +130,16 @@ describe("buildCheckResult", () => {
     expect(r.summary).toBeNull();
     expect(r.example).toBeNull();
   });
+  it("only lists the engines the run asks, plus any that already answered", () => {
+    const r = buildCheckResult({
+      runId: "r",
+      status: "running",
+      business: { name: "Smile", town: "H" },
+      promptsPerEngine: 10,
+      answers: [row("openai", ["A"])],
+      engines: ["gemini", "claude"],
+    });
+    expect(Object.keys(r.progress)).toEqual(["openai", "gemini", "claude"]);
+  });
+
 });

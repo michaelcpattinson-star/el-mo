@@ -40,10 +40,20 @@ export function createMockAdapter(id: EngineId, opts: { delayMs?: number } = {})
       if (meta?.businessName && h % 3 === 0) {
         picked.splice(h % (picked.length + 1), 0, meta.businessName);
       }
-      const lines = picked.map((n, i) => `${i + 1}. **${n}**: well reviewed locally for private and cosmetic treatment.`);
+      const lines = picked.map(
+        (n, i) => `${i + 1}. **${n}**: well reviewed locally for private and cosmetic treatment.`,
+      );
       const text = `Here are some options in ${loc.town}:\n\n${lines.join("\n")}\n\nCheck availability and prices directly with each clinic.`;
-      const citations = picked.slice(0, 2).map((n) => ({ url: `https://example.com/${encodeURIComponent(n)}`, title: n }));
-      return { text, citations, model: `mock-${id}`, costPence: 0 };
+      const citations = picked
+        .slice(0, 2)
+        .map((n) => ({ url: `https://example.com/${encodeURIComponent(n)}`, title: n }));
+      return {
+        text,
+        citations,
+        searchQueries: [`${prompt.replace(/[?.]$/, "").toLowerCase()}`, `${loc.town} clinic reviews`],
+        model: `mock-${id}`,
+        costPence: 0,
+      };
     },
   };
 }

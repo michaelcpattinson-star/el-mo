@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { CheckResult } from "@/lib/checks/result";
-import { ENGINE_IDS, type EngineId } from "@/lib/engines/types";
+import { ENGINE_IDS, ENGINE_LABELS as LABELS } from "@/lib/engines/types";
+import { naturalList } from "@/lib/text";
 import { EmailGate } from "./email-gate";
 
-const LABELS: Record<EngineId, string> = { openai: "ChatGPT", gemini: "Gemini", perplexity: "Perplexity" };
 const POLL_MS = 2000;
 const GIVE_UP_MS = 4 * 60 * 1000;
 
@@ -54,7 +54,7 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm text-muted-foreground">AI visibility check</p>
+        <p className="font-mono text-xs text-muted-foreground">AI visibility check</p>
         <h1 className="text-3xl sm:text-4xl">
           {business.name}, {business.town}
         </h1>
@@ -70,24 +70,30 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
       {result.done && summary && (
         <>
           <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-card border border-foreground/30 bg-background p-6 text-center">
-              <p className="text-sm text-muted-foreground">Visibility score</p>
-              <p className="font-serif text-7xl font-semibold text-primary" data-testid="score">
+            <div className="rounded-xl border border-border bg-background p-6 text-center">
+              <p className="font-mono text-xs text-muted-foreground">Visibility score</p>
+              <p className="text-7xl font-semibold tracking-tight text-accent" data-testid="score">
                 {Math.round(summary.score)}
               </p>
               <p className="text-sm text-muted-foreground">out of 100</p>
             </div>
-            <div className="rounded-card border border-foreground/30 bg-background p-6">
+            <div className="rounded-xl border border-border bg-background p-6">
               <p className="text-lg font-semibold" data-testid="mentioned">
                 Mentioned in {summary.mentionedIn} of {summary.answersOk} answers
               </p>
               <ul className="mt-3 space-y-1 text-sm">
-                {ENGINE_IDS.map((e) => {
+                {engineList(result).map((e) => {
                   const s = result.byEngine[e];
                   return (
-                    <li key={e} className="flex justify-between">
+                    <li key={e} className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3">
                       <span>{LABELS[e]}</span>
-                      <span className="text-muted-foreground">{s ? `${s.mentionedIn} of ${s.answersOk}` : "no answer"}</span>
+                      <span aria-hidden className="h-1.5 rounded-full bg-muted">
+                        <span
+                          className="block h-1.5 rounded-full bg-foreground"
+                          style={{ width: s && s.answersOk ? `${(s.mentionedIn / s.answersOk) * 100}%` : "0%" }}
+                        />
+                      </span>
+                      <span className="font-mono text-xs text-muted-foreground">{s ? `${s.mentionedIn} of ${s.answersOk}` : "no answer"}</span>
                     </li>
                   );
                 })}
@@ -98,13 +104,13 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
           {result.competitors.length > 0 && (
             <section>
               <h2 className="text-xl font-semibold">Recommended instead of you</h2>
-              <ol className="mt-3 space-y-2" data-testid="competitors">
+              <ol className="mt-3 divide-y divide-border rounded-xl border border-border" data-testid="competitors">
                 {result.competitors.map((c, i) => (
-                  <li key={c.name} className="flex items-baseline justify-between gap-3 rounded-card bg-muted px-4 py-3">
+                  <li key={c.name} className="flex items-baseline justify-between gap-3 px-4 py-3">
                     <span>
                       {i + 1}. {c.name}
                     </span>
-                    <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">named in {c.mentions} answers</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-muted-foreground">named in {c.mentions} answers</span>
                   </li>
                 ))}
               </ol>
@@ -115,7 +121,7 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
             <section>
               <h2 className="text-xl font-semibold">What {LABELS[result.example.engine]} said</h2>
               <p className="mt-2 text-sm text-muted-foreground">Asked: &ldquo;{result.example.prompt}&rdquo;</p>
-              <blockquote className="mt-3 whitespace-pre-wrap rounded-card border-l-4 border-primary bg-muted p-4 text-sm">
+              <blockquote className="mt-3 whitespace-pre-wrap rounded-r-xl border-l-2 border-accent bg-muted p-4 text-sm">
                 {result.example.text.replace(/\*\*/g, "")}
               </blockquote>
             </section>
@@ -123,7 +129,7 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
 
           {result.failedEngines.length > 0 && (
             <p className="text-sm text-warning">
-              {result.failedEngines.map((e) => LABELS[e]).join(" and ")} didn&apos;t answer this time, so the score uses
+              {naturalList(result.failedEngines.map((e) => LABELS[e]))} didn&apos;t answer this time, so the score uses
               the other tools only.
             </p>
           )}
@@ -142,11 +148,13 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
 
 function Progress({ result }: { result: CheckResult }) {
   return (
-    <section aria-live="polite" className="rounded-card border border-foreground/30 bg-background p-6">
-      <p className="font-medium">Asking ChatGPT, Gemini and Perplexity the questions your patients ask…</p>
+    <section aria-live="polite" className="rounded-xl border border-border p-6">
+      <p className="font-medium">
+        Asking {naturalList(engineList(result).map((e) => LABELS[e]))} the questions your patients ask…
+      </p>
       <ul className="mt-4 space-y-3">
-        {ENGINE_IDS.map((e) => {
-          const p = result.progress[e];
+        {engineList(result).map((e) => {
+          const p = result.progress[e]!;
           const done = p.answered + p.failed;
           const pct = p.total ? Math.min(100, Math.round((done / p.total) * 100)) : 0;
           return (
@@ -174,4 +182,9 @@ function Alert({ children }: { children: React.ReactNode }) {
       {children}
     </p>
   );
+}
+
+/** The engines asked in this run, in a fixed order. */
+function engineList(result: CheckResult) {
+  return ENGINE_IDS.filter((e) => e in result.progress);
 }

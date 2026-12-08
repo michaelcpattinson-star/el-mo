@@ -27,7 +27,7 @@ export function ErrorView({
       <div className="mt-6 flex justify-center gap-3">
         <button
           onClick={() => retry()}
-          className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground"
+          className="rounded-md bg-primary px-4 py-2 font-medium text-primary-foreground"
         >
           Try again
         </button>

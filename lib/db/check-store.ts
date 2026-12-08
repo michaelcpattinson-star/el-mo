@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { CheckStore } from "@/lib/checks/start";
 import type { CheckResult, ResultAnswerRow } from "@/lib/checks/result";
+import { activeEngines } from "@/lib/engines";
+import { env } from "@/lib/env";
 import { must } from "./service";
 
 export function createCheckStore(db: SupabaseClient): CheckStore {
@@ -122,5 +124,6 @@ export async function loadCheckRun(db: SupabaseClient, runId: string) {
     business: { name: run.business.name, town: run.business.town },
     promptsPerEngine: promptCount.count ?? 0,
     answers: rows,
+    engines: activeEngines(env()),
   };
 }

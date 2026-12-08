@@ -20,6 +20,7 @@ export interface SaveAnswerInput {
   model: string | null;
   rawText: string | null;
   citations: Citation[];
+  searchQueries: string[];
   status: "ok" | "error" | "refused";
   error: string | null;
   costPence: number;

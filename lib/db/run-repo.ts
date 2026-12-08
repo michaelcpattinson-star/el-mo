@@ -79,6 +79,7 @@ export function createRunRepo(db: SupabaseClient): RunRepo {
             model_version: input.model,
             raw_text: input.rawText,
             citations: input.citations,
+            search_queries: input.searchQueries,
             status: input.status,
             error: input.error,
             cost_pence: Math.round(input.costPence),

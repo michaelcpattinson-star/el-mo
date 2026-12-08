@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/marketing/logo";
 import { company } from "@/lib/company";
 
 /** Values still showing their [PLACEHOLDER] are left out of the footer rather than printed. */
@@ -8,28 +9,51 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   const c = company();
   return (
     <>
-      <header className="border-b border-foreground/80">
-        <nav className="mx-auto flex max-w-6xl items-baseline justify-between gap-4 px-5 py-4">
-          <Link href="/" className="font-serif text-2xl font-semibold tracking-tight">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+          <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <LogoMark className="h-6 w-6" />
             {c.BRAND_NAME}
           </Link>
-          <div className="flex items-baseline gap-5 text-sm">
-            <Link href="/#how" className="hidden py-2 hover:underline sm:inline-block">
-              How the check works
+          <div className="flex items-center gap-1 text-sm sm:gap-2">
+            <Link
+              href="/#how"
+              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
+            >
+              How it works
             </Link>
-            <Link href="/login" className="inline-block py-2 hover:underline">
+            <Link
+              href="/#questions"
+              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
+            >
+              The questions
+            </Link>
+            <Link
+              href="/#faq"
+              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
+            >
+              FAQ
+            </Link>
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:text-foreground"
+            >
               Client login
             </Link>
           </div>
         </nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="mt-16 border-t border-border bg-muted/60">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-8 text-sm text-muted-foreground sm:grid-cols-[1fr_auto]">
-          <div className="space-y-1">
-            <p>
-              <span className="font-serif text-base font-semibold text-foreground">{c.BRAND_NAME}</span> checks whether
-              AI assistants recommend UK dental and aesthetics clinics.
+      <footer className="border-t border-border">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-sm text-muted-foreground sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="space-y-2">
+            <p className="flex items-center gap-2 text-base font-semibold text-foreground">
+              <LogoMark className="h-5 w-5" />
+              {c.BRAND_NAME}
+            </p>
+            <p className="max-w-md">
+              Checks whether ChatGPT, Gemini, Perplexity, Claude and Grok recommend UK dental and aesthetics clinics,
+              then helps fix it.
             </p>
             <p>AI answers vary from person to person. Results are a sample, not a guarantee.</p>
             {isSet(c.COMPANY_NAME) && (
@@ -47,10 +71,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
             )}
           </div>
           <nav aria-label="Legal" className="flex gap-5 sm:flex-col sm:gap-0">
-            <Link href="/privacy" className="inline-block py-2 underline">
+            <Link href="/privacy" className="inline-block py-2 hover:text-foreground">
               Privacy
             </Link>
-            <Link href="/terms" className="inline-block py-2 underline">
+            <Link href="/terms" className="inline-block py-2 hover:text-foreground">
               Terms
             </Link>
           </nav>

@@ -73,7 +73,7 @@ export default function PrivacyPage() {
         <li>Stripe (payments, for clients only)</li>
         <li>Cloudflare Turnstile (checking you&apos;re not a bot)</li>
         <li>PostHog, EU cloud (counting product events such as &quot;check completed&quot;, without cookies or personal details)</li>
-        <li>OpenAI, Google (Gemini and Places), Perplexity and Anthropic: we send them your clinic&apos;s name and town, never your email</li>
+        <li>OpenAI, Google (Gemini and Places), Perplexity, Anthropic and xAI (Grok): we send them your clinic&apos;s name and town, never your email</li>
       </ul>
       <p>
         Some of these suppliers are based in the United States. Where your data leaves the UK, it is protected by the UK International Data Transfer

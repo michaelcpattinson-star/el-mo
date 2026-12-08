@@ -20,6 +20,7 @@ export interface AnswerRecord extends Task {
   model: string | null;
   rawText: string | null;
   citations: Citation[];
+  searchQueries: string[];
   error: string | null;
   costPence: number;
   mentions: MentionRow[];
@@ -42,7 +43,7 @@ export function chunk<T>(items: T[], size: number): T[][] {
 }
 
 export interface AskDeps {
-  engines: Record<EngineId, EngineAdapter>;
+  engines: Partial<Record<EngineId, EngineAdapter>>;
   extractor: Extractor;
   target: KnownBusiness;
   /** Passed to the mock adapter only. */
@@ -67,11 +68,14 @@ export async function askAndAnalyse(task: Task, loc: { town: string }, deps: Ask
     model: null,
     rawText: null,
     citations: [],
+    searchQueries: [],
     error,
     costPence,
     mentions: [],
     scored: { engine: task.engine, status, targetPosition: null, others: [] },
   });
+
+  if (!engine) return failed("error", `${task.engine} is not configured`);
 
   let answer;
   for (let attempt = 1; ; attempt++) {
@@ -99,6 +103,7 @@ export async function askAndAnalyse(task: Task, loc: { town: string }, deps: Ask
       model: answer.model,
       rawText: answer.text,
       citations: answer.citations,
+      searchQueries: answer.searchQueries ?? [],
       error: null,
       costPence: answer.costPence,
       mentions: analysed.mentions,
@@ -111,6 +116,7 @@ export async function askAndAnalyse(task: Task, loc: { town: string }, deps: Ask
       model: answer.model,
       rawText: answer.text,
       citations: answer.citations,
+      searchQueries: answer.searchQueries ?? [],
     };
   }
 }

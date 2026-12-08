@@ -7,7 +7,7 @@ import { loadMonthlyReport } from "@/lib/db/monthly-store";
 import { env } from "@/lib/env";
 import { monthlyEmail } from "@/lib/monthly/report";
 import { requireAdmin } from "@/lib/supabase/server";
-import { saveMonthlyReport, sendMonthlyReport } from "../../actions";
+import { saveMonthlyReport, sendMonthlyReport, toggleReportHold } from "../../actions";
 
 const btn = "rounded-lg px-3 py-2 text-sm font-semibold";
 const field = "mt-1 w-full rounded-lg border border-border px-2 py-1 text-sm";
@@ -41,7 +41,19 @@ async function Report({ params }: { params: Promise<{ id: string }> }) {
             <textarea name="actions" rows={5} defaultValue={r.actions.join("\n")} disabled={!draft} className={field} />
           </label>
           {draft && (
-            <div className="flex gap-2">
+            <p className="text-sm text-muted-foreground">
+              {r.hold
+                ? "Held: this one won't send itself. Send it by hand when it's ready."
+                : r.auto_send_at
+                  ? `Sends itself ${dateUK(r.auto_send_at)} unless you hold it.`
+                  : "Not scheduled to send itself. Send it by hand."}
+            </p>
+          )}
+          {draft && (
+            <div className="flex flex-wrap gap-2">
+              <button formAction={toggleReportHold} name="hold" value={r.hold ? "0" : "1"} className={`${btn} border border-border`}>
+                {r.hold ? "Release hold" : "Hold"}
+              </button>
               <button formAction={saveMonthlyReport} className={`${btn} border border-border`}>Save and preview</button>
               <button formAction={sendMonthlyReport} disabled={r.recipients.length === 0} className={`${btn} bg-primary text-primary-foreground disabled:opacity-60`}>
                 Save and send

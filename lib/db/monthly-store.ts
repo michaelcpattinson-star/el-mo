@@ -13,6 +13,9 @@ export interface MonthlyReportRow {
   data: MonthlyData;
   status: "draft" | "sent";
   sent_at: string | null;
+  /** Held by an admin: the automatic send skips it. */
+  hold: boolean;
+  auto_send_at: string | null;
 }
 
 /** Build this client's report for `month` and save it as a draft. An existing report for that month is kept as it is. */
@@ -46,7 +49,7 @@ export async function draftMonthlyReport(db: SupabaseClient, clientId: string, m
 }
 
 export async function loadMonthlyReport(db: SupabaseClient, id: string): Promise<(MonthlyReportRow & { recipients: string[] }) | null> {
-  const row = must(await db.from("monthly_report").select("id, client_id, month, intro, actions, data, status, sent_at").eq("id", id).maybeSingle(), "load report");
+  const row = must(await db.from("monthly_report").select("id, client_id, month, intro, actions, data, status, sent_at, hold, auto_send_at").eq("id", id).maybeSingle(), "load report");
   if (!row) return null;
   const users = must(await db.from("client_user").select("email").eq("client_id", row.client_id), "load recipients") as { email: string }[];
   return { ...(row as MonthlyReportRow), recipients: users.map((u) => u.email) };

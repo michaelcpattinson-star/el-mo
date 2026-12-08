@@ -6,6 +6,7 @@ export function AdminNav() {
       <Link href="/admin" className="font-medium hover:text-primary">Leads</Link>
       <Link href="/admin/clients" className="font-medium hover:text-primary">Clients</Link>
       <Link href="/admin/reports" className="font-medium hover:text-primary">Monthly reports</Link>
+      <Link href="/admin/drafts" className="font-medium hover:text-primary">Fix drafts</Link>
     </nav>
   );
 }
