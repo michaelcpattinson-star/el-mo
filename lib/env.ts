@@ -37,6 +37,8 @@ const base = z.object({
   OPENAI_MODEL: z.string().default("gpt-6.2-astra"),
   GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
   ANALYSIS_MODEL: z.string().default("claude-haiku-5-5"),
+  /** Writes each client's monthly fix drafts. */
+  DRAFT_MODEL: z.string().default("claude-sonnet-5-5"),
   /** The Claude model asked as a patient would ask the Claude app. */
   CLAUDE_MODEL: z.string().default("claude-sonnet-5-5"),
   GROK_MODEL: z.string().default("grok-4.7"),
@@ -68,6 +70,9 @@ const base = z.object({
   /** PostHog project key. Events are sent from the server only, so no cookies are set. */
   POSTHOG_KEY: z.string().optional(),
   POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
+
+  /** Monthly reports send themselves this many hours after drafting unless held. 0 = no automatic send. */
+  MONTHLY_REVIEW_HOURS: z.coerce.number().int().min(0).max(240).default(24),
 
   FREE_CHECK_DAILY_BUDGET_PENCE: z.coerce.number().int().positive().default(5000),
   RUN_BUDGET_PENCE: z.coerce.number().int().positive().default(500),

@@ -12,6 +12,7 @@ import { track } from "@/lib/analytics-server";
 import { inngest } from "@/inngest/client";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
 import { MONTHLY_SEND } from "@/inngest/monthly-report";
+import { DRAFT_APPROVED, FIX_DRAFTS_REQUESTED } from "@/inngest/fix-drafts";
 import { draftMonthlyReport } from "@/lib/db/monthly-store";
 import { previousMonth } from "@/lib/monthly/report";
 
@@ -140,6 +141,43 @@ export async function sendMonthlyReport(form: FormData) {
   await inngest.send({ name: MONTHLY_SEND, data: { reportId: id } });
   revalidatePath("/admin/reports");
   redirect("/admin/reports?sent=1");
+}
+
+/** Stop (or allow again) the automatic send of one drafted monthly report. */
+export async function toggleReportHold(form: FormData) {
+  const { db } = await requireAdmin();
+  const id = uuid.parse(form.get("id"));
+  const hold = form.get("hold") === "1";
+  const res = await db.from("monthly_report").update({ hold }).eq("id", id).eq("status", "draft").select("id");
+  fail("hold report", res.error);
+  revalidatePath(`/admin/reports/${id}`);
+  revalidatePath("/admin/reports");
+}
+
+/** Ask Claude for this client's fix drafts now, instead of waiting for the 1st. */
+export async function requestFixDrafts(form: FormData) {
+  await requireAdmin();
+  const clientId = uuid.parse(form.get("clientId"));
+  await inngest.send({ name: FIX_DRAFTS_REQUESTED, data: { clientId } });
+  redirect("/admin/drafts?requested=1");
+}
+
+const DraftEdit = z.object({ id: uuid, content: z.string().min(1).max(20000) });
+
+/** Save edits to a draft, then approve it (the client gets it by email) or reject it. */
+export async function decideDraft(form: FormData) {
+  const { db, user } = await requireAdmin();
+  const d = DraftEdit.parse({ id: form.get("id"), content: form.get("content") ?? "" });
+  const decision = z.enum(["approve", "reject", "save"]).parse(form.get("decision"));
+  const patch =
+    decision === "save"
+      ? { content: d.content.trim() }
+      : { content: d.content.trim(), status: decision === "approve" ? "approved" : "rejected", decided_at: new Date().toISOString(), decided_by: user.id };
+  const res = await db.from("fix_draft").update(patch).eq("id", d.id).eq("status", "draft").select("id");
+  fail("update draft", res.error);
+  if (!res.data?.length) throw new Error("This draft has already been decided.");
+  if (decision === "approve") await inngest.send({ name: DRAFT_APPROVED, data: { draftId: d.id } });
+  revalidatePath("/admin/drafts");
 }
 
 /** Erase a prospect on request (privacy notice: right to erasure). Irreversible, so the form needs a confirm tick. */
