@@ -91,6 +91,35 @@ export const envSchema = base.superRefine((env, ctx) => {
 
 export type Env = z.infer<typeof envSchema>;
 
+/**
+ * Just the AI engine settings, for command-line tools (brand studies) that don't need the database.
+ * Keys are all optional here: the caller asks only the engines whose key is set.
+ */
+export const engineEnvSchema = base.pick({
+  MOCK_ENGINES: true,
+  OPENAI_API_KEY: true,
+  GEMINI_API_KEY: true,
+  PERPLEXITY_API_KEY: true,
+  ANTHROPIC_API_KEY: true,
+  XAI_API_KEY: true,
+  OPENAI_MODEL: true,
+  GEMINI_MODEL: true,
+  ANALYSIS_MODEL: true,
+  CLAUDE_MODEL: true,
+  GROK_MODEL: true,
+  OPENAI_COST_PENCE: true,
+  GEMINI_COST_PENCE: true,
+  PERPLEXITY_COST_PENCE: true,
+  CLAUDE_COST_PENCE: true,
+  GROK_COST_PENCE: true,
+});
+export type EngineEnv = z.infer<typeof engineEnvSchema>;
+
+export function parseEngineEnv(source: Record<string, string | undefined>): EngineEnv {
+  const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  return engineEnvSchema.parse(cleaned);
+}
+
 export function parseEnv(source: Record<string, string | undefined>): Env {
   // An empty value (e.g. `ADMIN_EMAIL=` copied from .env.example) means "not set", so defaults apply.
   const cleaned = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ""));

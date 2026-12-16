@@ -32,9 +32,24 @@ Rules:
 - If a source URL clearly belongs to a listed business, give it as url. Otherwise url is null.
 - If no business is named, return an empty list.`;
 
-/** Claude-based extractor with structured output. */
-export function createClaudeExtractor(opts: { model: string; client?: Anthropic }): Extractor {
+const BRAND_SYSTEM = `You read an answer an AI assistant gave to someone choosing a product, software or service provider, and list every specific company, product or brand it names as an option.
+
+Rules:
+- List them in the order they first appear in the answer.
+- Use the name as written in the answer. Do not invent or correct names.
+- List a product and its company once (e.g. "Microsoft Bookings", not also "Microsoft") unless the answer recommends them separately.
+- Do not list review sites, directories, app stores, publishers or general platforms (e.g. G2, Capterra, Trustpilot, Google, Reddit) unless the answer recommends them as the provider.
+- Do not list people's names on their own.
+- If a source URL clearly belongs to a listed company, give it as url. Otherwise url is null.
+- If no company or product is named, return an empty list.`;
+
+/**
+ * Claude-based extractor with structured output. `kind: "brand"` reads answers about national
+ * products and software (brand mode) rather than local businesses.
+ */
+export function createClaudeExtractor(opts: { model: string; client?: Anthropic; kind?: "local" | "brand" }): Extractor {
   const client = opts.client ?? new Anthropic();
+  const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
   return {
     async extract(answerText, citations) {
       const sources = citations.length
@@ -44,7 +59,7 @@ export function createClaudeExtractor(opts: { model: string; client?: Anthropic 
         model: opts.model,
         max_tokens: 4000,
         output_config: { effort: "low", format: zodOutputFormat(ExtractionSchema) },
-        system: SYSTEM,
+        system,
         messages: [{ role: "user", content: `<answer>\n${answerText}\n</answer>${sources}` }],
       });
       if (response.stop_reason === "refusal") throw new Error("extraction refused");

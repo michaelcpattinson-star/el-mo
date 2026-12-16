@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, kindFromStatus } from "./types";
+import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, kindFromStatus, searchLocation } from "./types";
 
 /**
  * Claude through the Messages API with Anthropic's web search tool, located in the business's town,
@@ -22,7 +22,7 @@ export function createClaudeAdapter(opts: {
           type: "web_search_20260318",
           name: "web_search",
           max_uses: 5,
-          user_location: { type: "approximate", city: loc.town, country: loc.country, timezone: "Europe/London" },
+          user_location: searchLocation(loc),
         },
       ];
       const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];

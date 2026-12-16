@@ -11,8 +11,21 @@ export const ENGINE_LABELS: Record<EngineId, string> = {
 };
 
 export interface AskLocation {
-  town: string;
+  /** Local mode asks as someone in this town. Brand mode leaves it out and asks nationally. */
+  town?: string;
   country: "GB";
+}
+
+/**
+ * Hints only the mock adapter reads (so demos look real). Real adapters must ignore all of it:
+ * sending the business name would bias the measurement.
+ */
+export interface MockHints {
+  businessName?: string;
+  /** Brand mode: names the mock may pick from instead of made-up local clinics. */
+  competitors?: string[];
+  /** Brand mode: which repeat of the same question this is, so mock answers vary between repeats. */
+  sample?: number;
 }
 
 export interface Citation {
@@ -33,11 +46,10 @@ export interface EngineAnswer {
 export interface EngineAdapter {
   id: EngineId;
   /**
-   * Ask the engine a question the way a patient would.
-   * `meta` is only read by the mock adapter (so demos can mention the business). Real adapters must
-   * ignore it: sending the business name would bias the measurement.
+   * Ask the engine a question the way a customer would.
+   * `meta` is only read by the mock adapter. Real adapters must ignore it.
    */
-  ask(prompt: string, loc: AskLocation, meta?: { businessName?: string }): Promise<EngineAnswer>;
+  ask(prompt: string, loc: AskLocation, meta?: MockHints): Promise<EngineAnswer>;
 }
 
 export type EngineErrorKind = "rate_limited" | "refused" | "timeout" | "bad_response" | "auth" | "unavailable";
@@ -62,6 +74,13 @@ export function kindFromStatus(status: number): EngineErrorKind {
   if (status === 408 || status === 504) return "timeout";
   if (status >= 500) return "unavailable";
   return "bad_response";
+}
+
+/** Web search user_location for OpenAI and Anthropic: the town when there is one, else just the country. */
+export function searchLocation(loc: AskLocation) {
+  return loc.town
+    ? { type: "approximate" as const, country: loc.country, city: loc.town, timezone: "Europe/London" }
+    : { type: "approximate" as const, country: loc.country, timezone: "Europe/London" };
 }
 
 /** fetch with a timeout that throws EngineError on failure. */

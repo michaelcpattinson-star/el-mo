@@ -4,7 +4,9 @@
 
 A done-for-you AI search visibility service for independent UK dental and aesthetics clinics. Prospects run a free check to see whether ChatGPT, Gemini and Perplexity recommend them; paying clients get weekly tracking and fixes.
 
-Project docs: [Vision](docs/VISION.md) · [Spec](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Tasks](docs/TASKS.md)
+Project docs: [Vision](docs/VISION.md) · [Spec](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Tasks](docs/TASKS.md) · [Brand mode](docs/BRAND_MODE.md)
+
+**Brand mode** measures a national brand instead of a local clinic: `pnpm brand:study brands/appointedd.json --mock` makes a sample report with no keys. See [BRAND_MODE.md](docs/BRAND_MODE.md).
 
 ## Stack
 Next.js (App Router, TypeScript) · Tailwind · Supabase (Postgres + Auth, London) · Inngest · Vitest · Playwright. See [ARCHITECTURE.md](docs/ARCHITECTURE.md).

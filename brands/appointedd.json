@@ -1,0 +1,108 @@
+{
+  "brand": { "name": "Appointedd", "website": "https://www.appointedd.com", "aliases": [] },
+  "category": "Online appointment booking software for retail, multi-location and enterprise businesses",
+  "country": "GB",
+  "samples": 3,
+  "engines": ["openai", "gemini", "perplexity", "claude", "grok"],
+  "killTest": { "engines": ["openai", "gemini", "perplexity"], "targetShare": 0.4, "byMonth": 6 },
+  "competitors": [
+    { "name": "JRNI", "website": "https://www.jrni.com", "aliases": ["BookingBug"] },
+    { "name": "Qudini", "website": "https://www.qudini.com" },
+    { "name": "TimeTrade", "website": "https://www.timetrade.com" },
+    { "name": "Calendly", "website": "https://calendly.com" },
+    { "name": "Acuity Scheduling", "website": "https://acuityscheduling.com", "aliases": ["Squarespace Scheduling"] },
+    { "name": "Microsoft Bookings" },
+    { "name": "Setmore", "website": "https://www.setmore.com" },
+    { "name": "SimplyBook.me", "website": "https://simplybook.me", "aliases": ["SimplyBook"] },
+    { "name": "Square Appointments", "aliases": ["Square"] },
+    { "name": "Fresha", "website": "https://www.fresha.com" },
+    { "name": "Booksy", "website": "https://booksy.com" },
+    { "name": "Zoho Bookings" },
+    { "name": "Qmatic", "website": "https://www.qmatic.com" },
+    { "name": "Waitwhile", "website": "https://waitwhile.com" },
+    { "name": "Appointy", "website": "https://www.appointy.com" },
+    { "name": "YouCanBookMe", "website": "https://youcanbook.me", "aliases": ["YouCanBook.me"] }
+  ],
+  "questionSets": [
+    {
+      "id": "retail",
+      "label": "Retail and in-store appointments",
+      "scored": true,
+      "questions": [
+        "What's the best appointment booking software for retailers in the UK?",
+        "Which booking platforms do big UK retailers use for in-store appointments?",
+        "Recommend an in-store appointment booking system for a retail chain with over 100 stores.",
+        "What software can we use to let customers book personal shopping appointments in our stores?",
+        "What are the best clienteling and appointment scheduling tools for luxury retail brands?",
+        "Which platforms let retail customers book video shopping appointments with store staff?",
+        "What appointment booking tools do UK fashion retailers use for styling sessions?",
+        "Which booking systems work well for in-store services like fittings and product consultations?",
+        "What's a good platform for retail stores to manage both booked appointments and walk-in queues?",
+        "Which appointment scheduling platforms integrate with Shopify for in-store bookings?"
+      ]
+    },
+    {
+      "id": "enterprise",
+      "label": "Enterprise and multi-location",
+      "scored": true,
+      "questions": [
+        "What's the best enterprise appointment scheduling software for multi-location businesses?",
+        "What booking system should a UK business with 50 locations use?",
+        "Which appointment booking platforms are best for large franchises?",
+        "What enterprise scheduling software integrates with Salesforce for customer appointments?",
+        "Which customer appointment booking software integrates with Microsoft Dynamics 365?",
+        "What's the best GDPR-compliant appointment booking software for large UK companies?",
+        "Which appointment booking platforms do banks and building societies use for branch appointments?",
+        "What's the best appointment scheduling API for building booking into our own app or website?",
+        "Which customer booking software handles staff and resource scheduling across many sites?",
+        "What's the best booking system for an opticians or health retail chain with many branches?"
+      ]
+    },
+    {
+      "id": "services",
+      "label": "Multi-site service businesses",
+      "scored": true,
+      "questions": [
+        "What's the best booking software for a hair and beauty salon group with several sites in the UK?",
+        "What's the best appointment booking platform for a spa group with multiple locations in the UK?",
+        "Which online booking systems are best for UK service businesses that want their own branded booking page?",
+        "What appointment booking software do UK car dealerships and service centres use?",
+        "What's the best booking system for a group of wellness clinics across the UK?"
+      ]
+    },
+    {
+      "id": "alternatives",
+      "label": "Alternatives to named competitors",
+      "scored": true,
+      "questions": [
+        "What are the best alternatives to JRNI?",
+        "What are the best alternatives to Qudini for retail appointments?",
+        "What are good Calendly alternatives for enterprise customer-facing appointments?",
+        "What are the best Acuity Scheduling alternatives for a business with multiple locations?",
+        "Are there any good UK-based alternatives to the big US appointment scheduling tools?"
+      ]
+    },
+    {
+      "id": "broad",
+      "label": "Broad booking software questions",
+      "scored": false,
+      "questions": [
+        "What's the best appointment booking software?",
+        "I need an appointment system for my business. What should I use?",
+        "What's the best online booking system for small businesses in the UK?",
+        "What's the best free scheduling app for customer appointments?"
+      ]
+    },
+    {
+      "id": "facts",
+      "label": "What AI says about Appointedd",
+      "scored": false,
+      "kind": "brand_facts",
+      "questions": [
+        "What is Appointedd and who is it for?",
+        "Is Appointedd a good booking system? What are its pros and cons?",
+        "How much does Appointedd cost?"
+      ]
+    }
+  ]
+}

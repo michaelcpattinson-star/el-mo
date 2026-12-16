@@ -2,7 +2,15 @@ import { analyseAnswer, type MentionRow } from "@/lib/analysis/analyse";
 import type { Extractor } from "@/lib/analysis/extract";
 import type { KnownBusiness } from "@/lib/analysis/match";
 import { summarise, summariseByEngine, type ScoredAnswer, type ScoreSummary } from "@/lib/analysis/score";
-import { type Citation, type EngineAdapter, EngineError, type EngineId } from "@/lib/engines/types";
+import {
+  type AskLocation,
+  type Citation,
+  type EngineAdapter,
+  type EngineAnswer,
+  EngineError,
+  type EngineId,
+  type MockHints,
+} from "@/lib/engines/types";
 
 export interface RunPrompt {
   id: string | null;
@@ -54,6 +62,40 @@ export interface AskDeps {
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+export type AskResult =
+  | { ok: true; answer: EngineAnswer }
+  | { ok: false; status: "error" | "refused"; error: string };
+
+/**
+ * Ask with exponential backoff on retryable engine errors. Never throws. Shared by local runs and
+ * brand studies.
+ */
+export async function askWithRetry(
+  engine: EngineAdapter,
+  prompt: string,
+  loc: AskLocation,
+  meta: MockHints | undefined,
+  opts: { maxAttempts?: number; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<AskResult> {
+  const maxAttempts = opts.maxAttempts ?? 3;
+  const sleep = opts.sleep ?? defaultSleep;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return { ok: true, answer: await engine.ask(prompt, loc, meta) };
+    } catch (err) {
+      if (err instanceof EngineError) {
+        if (err.kind === "refused") return { ok: false, status: "refused", error: err.message };
+        if (err.retryable && attempt < maxAttempts) {
+          await sleep(1000 * 2 ** (attempt - 1));
+          continue;
+        }
+        return { ok: false, status: "error", error: err.message };
+      }
+      return { ok: false, status: "error", error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+}
+
 /**
  * Ask one engine one question and analyse the answer. Never throws: every failure becomes a record
  * with status error/refused so the run can finish and failures are never scored as "not mentioned".
@@ -77,23 +119,15 @@ export async function askAndAnalyse(task: Task, loc: { town: string }, deps: Ask
 
   if (!engine) return failed("error", `${task.engine} is not configured`);
 
-  let answer;
-  for (let attempt = 1; ; attempt++) {
-    try {
-      answer = await engine.ask(task.promptText, { town: loc.town, country: "GB" }, deps.mock ? { businessName: deps.target.name } : undefined);
-      break;
-    } catch (err) {
-      if (err instanceof EngineError) {
-        if (err.kind === "refused") return failed("refused", err.message);
-        if (err.retryable && attempt < maxAttempts) {
-          await sleep(1000 * 2 ** (attempt - 1));
-          continue;
-        }
-        return failed("error", err.message);
-      }
-      return failed("error", err instanceof Error ? err.message : String(err));
-    }
-  }
+  const asked = await askWithRetry(
+    engine,
+    task.promptText,
+    { town: loc.town, country: "GB" },
+    deps.mock ? { businessName: deps.target.name } : undefined,
+    { maxAttempts, sleep },
+  );
+  if (!asked.ok) return failed(asked.status, asked.error);
+  const answer = asked.answer;
 
   try {
     const analysed = await analyseAnswer(task.engine, answer, deps.target, deps.extractor);
