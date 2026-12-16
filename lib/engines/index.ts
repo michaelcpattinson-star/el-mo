@@ -1,4 +1,4 @@
-import type { Env } from "@/lib/env";
+import type { EngineEnv } from "@/lib/env";
 import { createClaudeAdapter } from "./claude";
 import { createGeminiAdapter } from "./gemini";
 import { createGrokAdapter } from "./grok";
@@ -13,13 +13,13 @@ export * from "./types";
  * The engines a run asks. All of them with mocks. Otherwise every engine whose key is set:
  * OpenAI, Gemini, Perplexity and Anthropic keys are required by the env schema, Grok's is optional.
  */
-export function activeEngines(env: Env): EngineId[] {
+export function activeEngines(env: EngineEnv): EngineId[] {
   if (env.MOCK_ENGINES) return [...ENGINE_IDS];
   return ENGINE_IDS.filter((e) => e !== "grok" || Boolean(env.XAI_API_KEY));
 }
 
 /** Estimated pence per call, used for run and daily budgets. Mocks are free. */
-export function engineCostPence(env: Env, engine: EngineId): number {
+export function engineCostPence(env: EngineEnv, engine: EngineId): number {
   if (env.MOCK_ENGINES) return 0;
   return {
     openai: env.OPENAI_COST_PENCE,
@@ -30,10 +30,23 @@ export function engineCostPence(env: Env, engine: EngineId): number {
   }[engine];
 }
 
-/** Build the adapters for the active engines (mocks when MOCK_ENGINES=1). */
-export function getEngines(env: Env): Partial<Record<EngineId, EngineAdapter>> {
+/** Engines that have a key set (all of them with mocks). Used by brand studies, where any subset is fine. */
+export function enginesWithKeys(env: EngineEnv): EngineId[] {
+  if (env.MOCK_ENGINES) return [...ENGINE_IDS];
+  const keys: Record<EngineId, string | undefined> = {
+    openai: env.OPENAI_API_KEY,
+    gemini: env.GEMINI_API_KEY,
+    perplexity: env.PERPLEXITY_API_KEY,
+    claude: env.ANTHROPIC_API_KEY,
+    grok: env.XAI_API_KEY,
+  };
+  return ENGINE_IDS.filter((e) => Boolean(keys[e]));
+}
+
+/** Build the adapters for the active engines (mocks when MOCK_ENGINES=1). Pass `only` to pick a subset. */
+export function getEngines(env: EngineEnv, only?: EngineId[]): Partial<Record<EngineId, EngineAdapter>> {
   if (env.MOCK_ENGINES) {
-    return Object.fromEntries(ENGINE_IDS.map((e) => [e, createMockAdapter(e, { delayMs: 300 })]));
+    return Object.fromEntries((only ?? ENGINE_IDS).map((e) => [e, createMockAdapter(e, { delayMs: 300 })]));
   }
   const all: Record<EngineId, () => EngineAdapter> = {
     openai: () =>
@@ -50,5 +63,5 @@ export function getEngines(env: Env): Partial<Record<EngineId, EngineAdapter>> {
       }),
     grok: () => createGrokAdapter({ apiKey: env.XAI_API_KEY!, model: env.GROK_MODEL, costPence: env.GROK_COST_PENCE }),
   };
-  return Object.fromEntries(activeEngines(env).map((e) => [e, all[e]()]));
+  return Object.fromEntries((only ?? activeEngines(env)).map((e) => [e, all[e]()]));
 }

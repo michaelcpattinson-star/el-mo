@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { cleanCitations, type EngineAdapter, EngineError, engineFetch, responsesApiQueries } from "./types";
+import {
+  cleanCitations,
+  type EngineAdapter,
+  EngineError,
+  engineFetch,
+  responsesApiQueries,
+  searchLocation,
+} from "./types";
 
 /** OpenAI Responses API with the web_search tool, located in the business's town. */
 const ResponseSchema = z.object({
@@ -36,7 +43,7 @@ export function createOpenAIAdapter(opts: { apiKey: string; model: string; costP
           tools: [
             {
               type: "web_search",
-              user_location: { type: "approximate", country: loc.country, city: loc.town, timezone: "Europe/London" },
+              user_location: searchLocation(loc),
             },
           ],
           input: prompt,

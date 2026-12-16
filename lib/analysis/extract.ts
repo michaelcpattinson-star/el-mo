@@ -32,9 +32,24 @@ Rules:
 - If a source URL clearly belongs to a listed business, give it as url. Otherwise url is null.
 - If no business is named, return an empty list.`;
 
-/** Claude-based extractor with structured output. */
-export function createClaudeExtractor(opts: { model: string; client?: Anthropic }): Extractor {
+const BRAND_SYSTEM = `You read an answer an AI assistant gave to someone choosing a product, software or service provider, and list every specific company, product or brand it names as an option.
+
+Rules:
+- List them in the order they first appear in the answer.
+- Use the name as written in the answer. Do not invent or correct names.
+- List a product and its company once (e.g. "Microsoft Bookings", not also "Microsoft") unless the answer recommends them separately.
+- Do not list review sites, directories, app stores, publishers or general platforms (e.g. G2, Capterra, Trustpilot, Google, Reddit) unless the answer recommends them as the provider.
+- Do not list people's names on their own.
+- If a source URL clearly belongs to a listed company, give it as url. Otherwise url is null.
+- If no company or product is named, return an empty list.`;
+
+/**
+ * Claude-based extractor with structured output. `kind: "brand"` reads answers about national
+ * products and software (brand mode) rather than local businesses.
+ */
+export function createClaudeExtractor(opts: { model: string; client?: Anthropic; kind?: "local" | "brand" }): Extractor {
   const client = opts.client ?? new Anthropic();
+  const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
   return {
     async extract(answerText, citations) {
       const sources = citations.length
@@ -44,12 +59,68 @@ export function createClaudeExtractor(opts: { model: string; client?: Anthropic 
         model: opts.model,
         max_tokens: 4000,
         output_config: { effort: "low", format: zodOutputFormat(ExtractionSchema) },
-        system: SYSTEM,
+        system,
         messages: [{ role: "user", content: `<answer>\n${answerText}\n</answer>${sources}` }],
       });
       if (response.stop_reason === "refusal") throw new Error("extraction refused");
       if (!response.parsed_output) throw new Error(`extraction returned no parsable output (stop: ${response.stop_reason})`);
       return toNamed(response.parsed_output.businesses);
+    },
+  };
+}
+
+/**
+ * OpenAI-based extractor (Responses API, strict JSON schema). A cheaper alternative to Claude for
+ * brand studies, or when no Anthropic key is set.
+ */
+export function createOpenAIExtractor(opts: {
+  apiKey: string;
+  model: string;
+  kind?: "local" | "brand";
+  fetchFn?: typeof fetch;
+}): Extractor {
+  const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
+  const doFetch = opts.fetchFn ?? fetch;
+  const schema = {
+    type: "object",
+    additionalProperties: false,
+    required: ["businesses"],
+    properties: {
+      businesses: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["name", "url"],
+          properties: { name: { type: "string" }, url: { type: ["string", "null"] } },
+        },
+      },
+    },
+  };
+  return {
+    async extract(answerText, citations) {
+      const sources = citations.length
+        ? `\n\n<sources>\n${citations.map((c) => `- ${c.title ?? ""} ${c.url}`).join("\n")}\n</sources>`
+        : "";
+      const res = await doFetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: opts.model,
+          instructions: system,
+          input: `<answer>\n${answerText}\n</answer>${sources}`,
+          text: { format: { type: "json_schema", name: "extraction", strict: true, schema } },
+        }),
+      });
+      if (!res.ok) throw new Error(`extraction HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const json = (await res.json()) as { output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[] };
+      const parts = (json.output ?? []).filter((o) => o.type === "message").flatMap((o) => o.content ?? []);
+      if (parts.some((p) => p.type === "refusal")) throw new Error("extraction refused");
+      const text = parts.find((p) => p.type === "output_text")?.text;
+      if (!text) throw new Error("extraction returned no output");
+      const parsed = ExtractionSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) throw new Error("extraction returned an unexpected shape");
+      return toNamed(parsed.data.businesses);
     },
   };
 }
