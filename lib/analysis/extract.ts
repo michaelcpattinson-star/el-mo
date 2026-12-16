@@ -47,7 +47,11 @@ Rules:
  * Claude-based extractor with structured output. `kind: "brand"` reads answers about national
  * products and software (brand mode) rather than local businesses.
  */
-export function createClaudeExtractor(opts: { model: string; client?: Anthropic; kind?: "local" | "brand" }): Extractor {
+export function createClaudeExtractor(opts: {
+  model: string;
+  client?: Anthropic;
+  kind?: "local" | "brand";
+}): Extractor {
   const client = opts.client ?? new Anthropic();
   const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
   return {
@@ -63,7 +67,8 @@ export function createClaudeExtractor(opts: { model: string; client?: Anthropic;
         messages: [{ role: "user", content: `<answer>\n${answerText}\n</answer>${sources}` }],
       });
       if (response.stop_reason === "refusal") throw new Error("extraction refused");
-      if (!response.parsed_output) throw new Error(`extraction returned no parsable output (stop: ${response.stop_reason})`);
+      if (!response.parsed_output)
+        throw new Error(`extraction returned no parsable output (stop: ${response.stop_reason})`);
       return toNamed(response.parsed_output.businesses);
     },
   };
@@ -113,10 +118,61 @@ export function createOpenAIExtractor(opts: {
         }),
       });
       if (!res.ok) throw new Error(`extraction HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-      const json = (await res.json()) as { output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[] };
+      const json = (await res.json()) as {
+        output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[];
+      };
       const parts = (json.output ?? []).filter((o) => o.type === "message").flatMap((o) => o.content ?? []);
       if (parts.some((p) => p.type === "refusal")) throw new Error("extraction refused");
       const text = parts.find((p) => p.type === "output_text")?.text;
+      if (!text) throw new Error("extraction returned no output");
+      const parsed = ExtractionSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) throw new Error("extraction returned an unexpected shape");
+      return toNamed(parsed.data.businesses);
+    },
+  };
+}
+
+/** Gemini-based extractor (generateContent with a JSON response schema). Cheapest option. */
+export function createGeminiExtractor(opts: {
+  apiKey: string;
+  model: string;
+  kind?: "local" | "brand";
+  fetchFn?: typeof fetch;
+}): Extractor {
+  const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
+  const doFetch = opts.fetchFn ?? fetch;
+  const schema = {
+    type: "OBJECT",
+    required: ["businesses"],
+    properties: {
+      businesses: {
+        type: "ARRAY",
+        items: {
+          type: "OBJECT",
+          required: ["name", "url"],
+          properties: { name: { type: "STRING" }, url: { type: "STRING", nullable: true } },
+        },
+      },
+    },
+  };
+  return {
+    async extract(answerText, citations) {
+      const sources = citations.length
+        ? `\n\n<sources>\n${citations.map((c) => `- ${c.title ?? ""} ${c.url}`).join("\n")}\n</sources>`
+        : "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(opts.model)}:generateContent`;
+      const res = await doFetch(url, {
+        method: "POST",
+        headers: { "x-goog-api-key": opts.apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: "user", parts: [{ text: `<answer>\n${answerText}\n</answer>${sources}` }] }],
+          generationConfig: { responseMimeType: "application/json", responseSchema: schema },
+        }),
+      });
+      if (!res.ok) throw new Error(`extraction HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const json = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+      const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? "").join("");
       if (!text) throw new Error("extraction returned no output");
       const parsed = ExtractionSchema.safeParse(JSON.parse(text));
       if (!parsed.success) throw new Error("extraction returned an unexpected shape");

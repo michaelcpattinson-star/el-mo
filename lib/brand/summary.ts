@@ -41,10 +41,18 @@ export interface BrandSummary {
   /** Scored sets, all engines. */
   headline: ShareRow;
   /** Scored sets, kill-test engines only (when a kill test is set). */
-  killTest: (ShareRow & { engines: EngineId[]; target: number; byMonth?: number }) | null;
+  /** Kill test over the agreed engines that were actually asked; `missing` lists agreed engines left out. */
+  killTest: (ShareRow & { engines: EngineId[]; missing: EngineId[]; target: number; byMonth?: number }) | null;
+  notes: string[];
   avgPositionWhenNamed: number | null;
   byEngine: Partial<Record<EngineId, ShareRow>>;
-  bySet: { id: string; label: string; scored: boolean; overall: ShareRow; byEngine: Partial<Record<EngineId, ShareRow>> }[];
+  bySet: {
+    id: string;
+    label: string;
+    scored: boolean;
+    overall: ShareRow;
+    byEngine: Partial<Record<EngineId, ShareRow>>;
+  }[];
   questions: QuestionRow[];
   /** Share of voice on scored sets: brand, every listed competitor, and the top unlisted names. */
   companies: CompanyRow[];
@@ -71,7 +79,15 @@ function share(answers: BrandAnswer[], seed: number): ShareRow {
 }
 
 function byEngine(answers: BrandAnswer[], engines: EngineId[]): Partial<Record<EngineId, ShareRow>> {
-  return Object.fromEntries(engines.map((e, i) => [e, share(answers.filter((a) => a.engine === e), 100 + i)]));
+  return Object.fromEntries(
+    engines.map((e, i) => [
+      e,
+      share(
+        answers.filter((a) => a.engine === e),
+        100 + i,
+      ),
+    ]),
+  );
 }
 
 /**
@@ -81,7 +97,10 @@ function byEngine(answers: BrandAnswer[], engines: EngineId[]): Partial<Record<E
 export function citationDomain(c: { url: string; title?: string }): string | null {
   const host = hostOf(c.url);
   if (host === "vertexaisearch.cloud.google.com" && c.title && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(c.title.trim()))
-    return c.title.trim().toLowerCase().replace(/^www\./, "");
+    return c.title
+      .trim()
+      .toLowerCase()
+      .replace(/^www\./, "");
   return host;
 }
 
@@ -98,8 +117,12 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
   const kt = config.killTest;
   const killTest = kt
     ? {
-        ...share(scored.filter((a) => kt.engines.includes(a.engine)), 7),
-        engines: kt.engines,
+        ...share(
+          scored.filter((a) => kt.engines.includes(a.engine)),
+          7,
+        ),
+        engines: kt.engines.filter((e) => engines.includes(e)),
+        missing: kt.engines.filter((e) => !engines.includes(e)),
         target: kt.targetShare,
         ...(kt.byMonth ? { byMonth: kt.byMonth } : {}),
       }
@@ -111,7 +134,13 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
     .filter((s) => s.kind === "recommendation")
     .map((s, i) => {
       const rows = all.filter((a) => a.setId === s.id);
-      return { id: s.id, label: s.label, scored: s.scored, overall: share(rows, 200 + i), byEngine: byEngine(rows, engines) };
+      return {
+        id: s.id,
+        label: s.label,
+        scored: s.scored,
+        overall: share(rows, 200 + i),
+        byEngine: byEngine(rows, engines),
+      };
     });
 
   const questions: QuestionRow[] = [];
@@ -150,7 +179,10 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
   }
 
   // Share of voice on scored answers.
-  const counts = new Map<string, { name: string; isBrand: boolean; listed: boolean; answers: number; posSum: number }>();
+  const counts = new Map<
+    string,
+    { name: string; isBrand: boolean; listed: boolean; answers: number; posSum: number }
+  >();
   const bump = (key: string, name: string, isBrand: boolean, listed: boolean, pos: number) => {
     const g = counts.get(key) ?? { name, isBrand, listed, answers: 0, posSum: 0 };
     g.answers++;
@@ -160,16 +192,32 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
   for (const a of scoredOk) {
     const seen = new Set<string>();
     for (const m of a.mentions) {
-      const key = m.kind === "target" ? "@brand" : m.kind === "competitor" ? `@c:${m.competitor}` : `o:${otherKey(m.name)}`;
+      const key =
+        m.kind === "target" ? "@brand" : m.kind === "competitor" ? `@c:${m.competitor}` : `o:${otherKey(m.name)}`;
       if (seen.has(key) || key === "o:") continue;
       seen.add(key);
-      bump(key, m.kind === "target" ? config.brand.name : (m.competitor ?? m.name), m.kind === "target", m.kind !== "other", m.position);
+      bump(
+        key,
+        m.kind === "target" ? config.brand.name : (m.competitor ?? m.name),
+        m.kind === "target",
+        m.kind !== "other",
+        m.position,
+      );
     }
   }
-  for (const c of config.competitors) if (!counts.has(`@c:${c.name}`)) counts.set(`@c:${c.name}`, { name: c.name, isBrand: false, listed: true, answers: 0, posSum: 0 });
-  if (!counts.has("@brand")) counts.set("@brand", { name: config.brand.name, isBrand: true, listed: true, answers: 0, posSum: 0 });
+  for (const c of config.competitors)
+    if (!counts.has(`@c:${c.name}`))
+      counts.set(`@c:${c.name}`, { name: c.name, isBrand: false, listed: true, answers: 0, posSum: 0 });
+  if (!counts.has("@brand"))
+    counts.set("@brand", { name: config.brand.name, isBrand: true, listed: true, answers: 0, posSum: 0 });
   const denom = scoredOk.length || 1;
-  const toRow = (g: { name: string; isBrand: boolean; listed: boolean; answers: number; posSum: number }): CompanyRow => ({
+  const toRow = (g: {
+    name: string;
+    isBrand: boolean;
+    listed: boolean;
+    answers: number;
+    posSum: number;
+  }): CompanyRow => ({
     name: g.name,
     isBrand: g.isBrand,
     listed: g.listed,
@@ -203,7 +251,9 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
     .map(([domain, n]) => ({ domain, answers: n, share: round(n / (recOk.length || 1), 4) }));
 
   const queries = new Map<string, number>();
-  for (const a of recOk) for (const q of new Set(a.searchQueries.map((x) => x.toLowerCase().trim()))) queries.set(q, (queries.get(q) ?? 0) + 1);
+  for (const a of recOk)
+    for (const q of new Set(a.searchQueries.map((x) => x.toLowerCase().trim())))
+      queries.set(q, (queries.get(q) ?? 0) + 1);
   const searchQueries = [...queries.entries()]
     .sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))
     .slice(0, 25)
@@ -242,6 +292,7 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
     errorsByEngine,
     headline: share(scored, 1),
     killTest,
+    notes: study.notes ?? [],
     avgPositionWhenNamed: positions.length ? round(positions.reduce((s, p) => s + p, 0) / positions.length) : null,
     byEngine: byEngine(scored, engines),
     bySet,

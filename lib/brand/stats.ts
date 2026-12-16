@@ -37,7 +37,10 @@ export function mulberry32(seed: number): () => number {
  * Share of answers with a 95% interval from a cluster bootstrap over questions.
  * `clusters` holds, per question, how many usable answers named the brand (k) out of n.
  */
-export function clusterShare(clusters: { k: number; n: number }[], opts: { iterations?: number; seed?: number } = {}): Interval {
+export function clusterShare(
+  clusters: { k: number; n: number }[],
+  opts: { iterations?: number; seed?: number } = {},
+): Interval {
   const used = clusters.filter((c) => c.n > 0);
   const K = used.reduce((s, c) => s + c.k, 0);
   const N = used.reduce((s, c) => s + c.n, 0);

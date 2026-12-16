@@ -53,7 +53,8 @@ export const BrandConfigSchema = z
   })
   .superRefine((c, ctx) => {
     const ids = c.questionSets.map((s) => s.id);
-    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", path: ["questionSets"], message: "set ids must be unique" });
+    if (new Set(ids).size !== ids.length)
+      ctx.addIssue({ code: "custom", path: ["questionSets"], message: "set ids must be unique" });
     if (c.questionSets.some((s) => s.kind === "brand_facts" && s.scored))
       ctx.addIssue({ code: "custom", path: ["questionSets"], message: "brand_facts sets cannot be scored" });
   });

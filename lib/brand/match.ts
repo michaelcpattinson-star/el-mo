@@ -3,9 +3,33 @@ import type { BrandCompany } from "./config";
 
 /** Words that describe the product type rather than name the company. */
 const GENERIC = new Set([
-  "the", "and", "inc", "ltd", "limited", "plc", "llc", "co", "uk", "hq", "io", "com",
-  "app", "apps", "software", "platform", "system", "systems", "online", "cloud",
-  "booking", "bookings", "scheduling", "scheduler", "appointment", "appointments", "calendar",
+  "the",
+  "and",
+  "inc",
+  "ltd",
+  "limited",
+  "plc",
+  "llc",
+  "co",
+  "uk",
+  "hq",
+  "io",
+  "com",
+  "app",
+  "apps",
+  "software",
+  "platform",
+  "system",
+  "systems",
+  "online",
+  "cloud",
+  "booking",
+  "bookings",
+  "scheduling",
+  "scheduler",
+  "appointment",
+  "appointments",
+  "calendar",
 ]);
 
 export const BRAND_NAME_THRESHOLD = 0.95;
@@ -46,7 +70,8 @@ export function isSameCompany(found: { name: string; url?: string | null }, comp
     if (containsRun(foundTokens, tokens(n))) return true;
     const core = brandCore(n).join(" ");
     if (core && core === foundCore) return true;
-    if (Math.min(core.length, foundCore.length) >= 5 && jaroWinkler(core, foundCore) >= BRAND_NAME_THRESHOLD) return true;
+    if (Math.min(core.length, foundCore.length) >= 5 && jaroWinkler(core, foundCore) >= BRAND_NAME_THRESHOLD)
+      return true;
   }
   return false;
 }

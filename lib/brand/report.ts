@@ -8,7 +8,12 @@ const esc = (s: string) =>
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const range = (r: ShareRow) => `${pct(r.low)} to ${pct(r.high)}`;
 const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" });
+  new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/London",
+  });
 
 /** Escaped answer text with **bold** kept and line breaks shown. */
 function inlineMd(text: string): string {
@@ -44,7 +49,7 @@ export function renderBrandReportHtml(s: BrandSummary): string {
   const eng = s.engines;
   const headlineShare = s.killTest ?? s.headline;
   const ktLine = s.killTest
-    ? `Target: named in at least <b>${pct(s.killTest.target)}</b> of answers on ${s.killTest.engines.map(engineLabel).join(", ")}${s.killTest.byMonth ? ` by month ${s.killTest.byMonth}` : ""}. ${
+    ? `Target: named in at least <b>${pct(s.killTest.target)}</b> of answers on ${s.killTest.engines.map(engineLabel).join(", ")}${s.killTest.byMonth ? ` by month ${s.killTest.byMonth}` : ""}${s.killTest.missing.length ? ` (${s.killTest.missing.map(engineLabel).join(", ")} not asked in this run)` : ""}. ${
         s.killTest.share >= s.killTest.target
           ? "Already met."
           : `Now ${Math.round((s.killTest.target - s.killTest.share) * 100)} points short.`
@@ -63,7 +68,9 @@ export function renderBrandReportHtml(s: BrandSummary): string {
     .map(
       (b) =>
         `<tr><td>${esc(b.label)}${b.scored ? "" : ' <span class="tag">tracked, not scored</span>'}</td><td class="num"><b>${pct(b.overall.share)}</b></td><td class="num muted">${range(b.overall)}</td>${eng
-          .map((e) => `<td class="num">${b.byEngine[e] && b.byEngine[e]!.answers ? pct(b.byEngine[e]!.share) : "–"}</td>`)
+          .map(
+            (e) => `<td class="num">${b.byEngine[e] && b.byEngine[e]!.answers ? pct(b.byEngine[e]!.share) : "–"}</td>`,
+          )
           .join("")}</tr>`,
     )
     .join("");
@@ -80,17 +87,24 @@ export function renderBrandReportHtml(s: BrandSummary): string {
   const questionRows = s.questions
     .map((q) => {
       const head =
-        q.setId !== lastSet ? `<tr class="group"><td colspan="${4 + eng.length}">${esc(setLabel.get(q.setId) ?? q.setId)}</td></tr>` : "";
+        q.setId !== lastSet
+          ? `<tr class="group"><td colspan="${4 + eng.length}">${esc(setLabel.get(q.setId) ?? q.setId)}</td></tr>`
+          : "";
       lastSet = q.setId;
       return `${head}<tr><td>${esc(q.question)}</td><td class="num"><b>${q.overall.answers ? pct(q.overall.share) : "–"}</b></td>${engineCells(q.byEngine, eng)}<td class="num muted">${q.avgPosition ?? "–"}</td><td class="small">${q.leaders.map((l) => esc(l.name)).join(", ") || "–"}</td></tr>`;
     })
     .join("");
 
   const domainRows = s.citedDomains
-    .map((d) => `<tr><td>${esc(d.domain)}</td><td class="wide">${bar(d.share)}</td><td class="num">${pct(d.share)}</td></tr>`)
+    .map(
+      (d) =>
+        `<tr><td>${esc(d.domain)}</td><td class="wide">${bar(d.share)}</td><td class="num">${pct(d.share)}</td></tr>`,
+    )
     .join("");
 
-  const queryList = s.searchQueries.map((q) => `<li>${esc(q.query)} <span class="muted">(${q.count})</span></li>`).join("");
+  const queryList = s.searchQueries
+    .map((q) => `<li>${esc(q.query)} <span class="muted">(${q.count})</span></li>`)
+    .join("");
 
   const facts = s.brandFacts
     .map(
@@ -130,6 +144,7 @@ ol.queries{columns:2;font-size:14px;padding-left:20px}@media(max-width:700px){ol
 <div class="eyebrow">AI visibility baseline</div>
 <h1>${esc(s.brand)}</h1>
 <p class="lede">${esc(s.category)} · ${day(s.dates.finished)} · ${eng.map(engineLabel).join(", ")} · each question asked ${s.samples} time${s.samples === 1 ? "" : "s"} on each assistant</p>
+${s.notes.length ? `<div class="mock" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><b>About this run.</b><ul>${s.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}
 ${s.mock ? '<div class="mock"><b>Sample data.</b> This report was made with simulated AI answers to show the format. None of these numbers are real.</div>' : ""}
 
 <div class="cards">
@@ -168,7 +183,7 @@ ${facts ? `<h2>How the assistants describe ${esc(s.brand)}</h2><p class="muted s
 <li>AI answers change from one ask to the next, so the measure is <b>share of answers</b>: the percentage of answers that name the company. The likely range is a 95% interval worked out by resampling questions, so it allows for some questions being easier than others.</li>
 <li>Companies were picked out of each answer by a separate AI reader and matched to names and websites on our list.</li>
 <li>Developer APIs are a good guide to trends but do not exactly match what people see in the consumer apps, which also use account history and location.</li>
-<li>Asked between ${esc(when(s.dates.started))} and ${esc(when(s.dates.finished))} (UK time). Estimated API cost £${(s.totals.costPence / 100).toFixed(2)}.</li>
+<li>Asked between ${esc(when(s.dates.started))} and ${esc(when(s.dates.finished))} (UK time). Estimated API cost (from per-call estimates, not invoices) £${(s.totals.costPence / 100).toFixed(2)}.</li>
 </ul>
 </main></body></html>
 `;

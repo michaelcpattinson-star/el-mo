@@ -51,6 +51,17 @@ engine to ask: `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY`, `XAI_AP
 with `ANTHROPIC_API_KEY`). Engines without a key are skipped with a warning. Check the model names and
 `*_COST_PENCE` values in `.env.example` against each provider before the first live run.
 
+`--extractor claude|openai|gemini` picks the model that reads the answers (default Claude when
+`ANTHROPIC_API_KEY` is set, else OpenAI; `BRAND_EXTRACT_MODEL` overrides the model). Every answer is
+appended to `answers.jsonl` as it arrives, so an interrupted run resumes when the same command is run
+again with the same `--out`. Node's fetch needs `NODE_USE_ENV_PROXY=1` behind an HTTPS proxy.
+
+Real costs measured on 16 December 2026 (one question each) were far above the estimates in
+`.env.example`: Grok 4.7 about $0.24 an answer (it ran 12 web searches), OpenAI gpt-6.2-astra about 17k
+input tokens an answer, Gemini 3.8 Flash about 1p. The first live Appointedd baseline used
+gpt-6.1-terra and gemini-3.8-flash, 2 asks each, read by Gemini 3.5 Flash-Lite. Perplexity's Agent API
+needs paid credit (free sign-up credit is refused).
+
 Output goes to `reports/<brand>-<date>/` (git-ignored): `study.json` (every answer, kept so later reports
 can be rebuilt or compared), `summary.json` and `report.html` (self-contained, prints cleanly).
 

@@ -42,6 +42,8 @@ export interface BrandStudy {
   answers: BrandAnswer[];
   /** Tasks not run because the budget ran out. */
   skipped: number;
+  /** Plain-language notes about this run (engines left out, models used), shown at the top of the report. */
+  notes?: string[];
 }
 
 export interface BrandTask {
@@ -89,7 +91,15 @@ export function brandTaskKey(t: Pick<BrandTask, "setId" | "questionIndex" | "eng
 
 /** Ask one question once and classify every company named. Never throws. */
 export async function askBrandTask(task: BrandTask, config: BrandConfig, deps: BrandRunDeps): Promise<BrandAnswer> {
-  const base = { ...task, model: null, text: null, citations: [], searchQueries: [], mentions: [], targetPosition: null };
+  const base = {
+    ...task,
+    model: null,
+    text: null,
+    citations: [],
+    searchQueries: [],
+    mentions: [],
+    targetPosition: null,
+  };
   const engine = deps.engines[task.engine];
   if (!engine) return { ...base, status: "error", error: `${task.engine} is not configured`, costPence: 0 };
 
@@ -179,6 +189,11 @@ export async function runBrandStudy(config: BrandConfig, engines: EngineId[], de
 }
 
 /** Estimated cost of a full study before running it, in pence. */
-export function estimateStudyPence(config: BrandConfig, engines: EngineId[], costOf: (e: EngineId) => number, extractPence = 0): number {
+export function estimateStudyPence(
+  config: BrandConfig,
+  engines: EngineId[],
+  costOf: (e: EngineId) => number,
+  extractPence = 0,
+): number {
   return brandTasks(config, engines).reduce((s, t) => s + costOf(t.engine) + extractPence, 0);
 }
