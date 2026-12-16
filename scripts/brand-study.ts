@@ -10,13 +10,13 @@
  *   --extractor claude|openai (which model reads the answers; BRAND_EXTRACT_MODEL overrides the model)
  * See docs/BRAND_MODE.md.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { createClaudeExtractor, createHeuristicExtractor, createOpenAIExtractor } from "@/lib/analysis/extract";
 import { parseBrandConfig } from "@/lib/brand/config";
 import { renderBrandReportHtml } from "@/lib/brand/report";
-import { type BrandStudy, estimateStudyPence, runBrandStudy } from "@/lib/brand/run";
+import { type BrandAnswer, type BrandStudy, estimateStudyPence, runBrandStudy } from "@/lib/brand/run";
 import { summariseStudy } from "@/lib/brand/summary";
 import { engineCostPence, enginesWithKeys, getEngines } from "@/lib/engines";
 import { ENGINE_IDS, ENGINE_LABELS, type EngineId } from "@/lib/engines/types";
@@ -103,7 +103,23 @@ async function main() {
       ? createOpenAIExtractor({ apiKey: env.OPENAI_API_KEY!, model: extractModel, kind: "brand" })
       : createClaudeExtractor({ model: extractModel, kind: "brand" });
   if (!env.MOCK_ENGINES) console.log(`Answers read by ${extractorKind} (${extractModel}).`);
+  // Every answer is appended to answers.jsonl as it arrives, so an interrupted run loses nothing:
+  // run the same command again (same --out) and only the missing answers are asked.
+  const slug = config.brand.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const outDir =
+    values.out ?? path.join("reports", `${slug}-${new Date().toISOString().slice(0, 10)}${env.MOCK_ENGINES ? "-mock" : ""}`);
+  mkdirSync(outDir, { recursive: true });
+  const partial = path.join(outDir, "answers.jsonl");
+  const previous: BrandAnswer[] = existsSync(partial)
+    ? readFileSync(partial, "utf8")
+        .split("\n")
+        .filter(Boolean)
+        .map((l) => JSON.parse(l) as BrandAnswer)
+        .filter((a) => a.status !== "error")
+    : [];
+  if (previous.length) console.log(`Resuming: ${previous.length} answers already saved in ${partial}.`);
   const study = await runBrandStudy(config, engines, {
+    previous,
     engines: getEngines(env, engines),
     extractor,
     costOf,
@@ -112,14 +128,12 @@ async function main() {
     concurrency: Number(values.concurrency),
     mock: env.MOCK_ENGINES,
     onProgress: (done, total, a) => {
+      appendFileSync(partial, `${JSON.stringify(a)}\n`);
       if (a.status !== "ok") console.warn(`  ${ENGINE_LABELS[a.engine]} ${a.status}: ${a.error}`);
       if (done % 25 === 0 || done === total) console.log(`  ${done}/${total}`);
     },
   });
 
-  const slug = config.brand.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  const outDir = values.out ?? path.join("reports", `${slug}-${study.startedAt.slice(0, 10)}${study.mock ? "-mock" : ""}`);
-  mkdirSync(outDir, { recursive: true });
   writeFileSync(path.join(outDir, "study.json"), JSON.stringify(study, null, 2));
   writeReport(study, outDir);
 }

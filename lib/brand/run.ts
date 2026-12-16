@@ -78,6 +78,13 @@ export interface BrandRunDeps {
   sleep?: (ms: number) => Promise<void>;
   onProgress?: (done: number, total: number, last: BrandAnswer) => void;
   now?: () => Date;
+  /** Answers saved by an earlier, interrupted run. Their tasks are not asked again. */
+  previous?: BrandAnswer[];
+}
+
+/** Identifies one task (question x engine x repeat), to match saved answers on resume. */
+export function brandTaskKey(t: Pick<BrandTask, "setId" | "questionIndex" | "engine" | "sample">): string {
+  return `${t.setId}|${t.questionIndex}|${t.engine}|${t.sample}`;
 }
 
 /** Ask one question once and classify every company named. Never throws. */
@@ -130,6 +137,11 @@ export async function runBrandStudy(config: BrandConfig, engines: EngineId[], de
   const startedAt = now().toISOString();
   const tasks = brandTasks(config, engines);
   const answers: BrandAnswer[] = new Array(tasks.length);
+  const saved = new Map((deps.previous ?? []).map((a) => [brandTaskKey(a), a]));
+  tasks.forEach((t, i) => {
+    const a = saved.get(brandTaskKey(t));
+    if (a) answers[i] = a;
+  });
   let next = 0;
   let committed = 0;
   let done = 0;
@@ -139,6 +151,7 @@ export async function runBrandStudy(config: BrandConfig, engines: EngineId[], de
     while (next < tasks.length) {
       const i = next++;
       const t = tasks[i];
+      if (answers[i]) continue;
       const est = deps.costOf(t.engine) + (deps.extractCostPence ?? 0);
       if (committed + est > deps.budgetPence) {
         skipped++;
