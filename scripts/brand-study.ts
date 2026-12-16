@@ -6,13 +6,14 @@
  *   pnpm brand:study brands/appointedd.json                 # live, every engine with a key in .env.local
  *   pnpm brand:study --report reports/appointedd-2026-12-16/study.json   # rebuild the report from saved answers
  *
- * Options: --samples N, --engines openai,gemini,perplexity, --max-pounds 30, --concurrency 4, --out DIR
+ * Options: --samples N, --engines openai,gemini,perplexity, --max-pounds 30, --concurrency 4, --out DIR,
+ *   --extractor claude|openai (which model reads the answers; BRAND_EXTRACT_MODEL overrides the model)
  * See docs/BRAND_MODE.md.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { createClaudeExtractor, createHeuristicExtractor } from "@/lib/analysis/extract";
+import { createClaudeExtractor, createHeuristicExtractor, createOpenAIExtractor } from "@/lib/analysis/extract";
 import { parseBrandConfig } from "@/lib/brand/config";
 import { renderBrandReportHtml } from "@/lib/brand/report";
 import { type BrandStudy, estimateStudyPence, runBrandStudy } from "@/lib/brand/run";
@@ -23,6 +24,8 @@ import { parseEngineEnv } from "@/lib/env";
 
 /** Rough cost of one extraction call with the analysis model, in pence. */
 const EXTRACT_PENCE = 0.3;
+/** Rough cost of one extraction call with a small OpenAI model (gpt-6-luna), in pence. */
+const OPENAI_EXTRACT_PENCE = 0.05;
 
 function writeReport(study: BrandStudy, outDir: string) {
   mkdirSync(outDir, { recursive: true });
@@ -45,6 +48,7 @@ async function main() {
       engines: { type: "string" },
       "max-pounds": { type: "string", default: "30" },
       concurrency: { type: "string", default: "4" },
+      extractor: { type: "string" },
       out: { type: "string" },
     },
   });
@@ -72,11 +76,17 @@ async function main() {
   const missing = wanted.filter((e) => !available.includes(e));
   if (missing.length) console.warn(`${dryRun ? "No API key set yet" : "Skipping (no API key set)"}: ${missing.map((e) => ENGINE_LABELS[e]).join(", ")}`);
   if (!engines.length) throw new Error("No engines to ask. Add API keys to .env.local, or use --mock.");
-  if (!dryRun && !env.MOCK_ENGINES && !env.ANTHROPIC_API_KEY)
-    throw new Error("ANTHROPIC_API_KEY is needed to read the answers (the extraction step), even if Claude isn't asked.");
+  // Which model reads the answers: Claude by default, or OpenAI (cheaper, or when there's no Anthropic key).
+  const extractorKind = values.extractor ?? (env.ANTHROPIC_API_KEY ? "claude" : "openai");
+  if (!["claude", "openai"].includes(extractorKind)) throw new Error("--extractor must be claude or openai");
+  if (!dryRun && !env.MOCK_ENGINES && extractorKind === "claude" && !env.ANTHROPIC_API_KEY)
+    throw new Error("ANTHROPIC_API_KEY is needed to read the answers with Claude. Use --extractor openai instead.");
+  if (!dryRun && !env.MOCK_ENGINES && extractorKind === "openai" && !env.OPENAI_API_KEY)
+    throw new Error("OPENAI_API_KEY is needed to read the answers with OpenAI.");
+  const extractModel = process.env.BRAND_EXTRACT_MODEL ?? (extractorKind === "openai" ? "gpt-6-luna" : env.ANALYSIS_MODEL);
 
   const costOf = (e: EngineId) => engineCostPence(env, e);
-  const extractPence = env.MOCK_ENGINES ? 0 : EXTRACT_PENCE;
+  const extractPence = env.MOCK_ENGINES ? 0 : extractorKind === "openai" ? OPENAI_EXTRACT_PENCE : EXTRACT_PENCE;
   const questions = config.questionSets.reduce((s, q) => s + q.questions.length, 0);
   const calls = questions * engines.length * config.samples;
   const estimate = estimateStudyPence(config, engines, costOf, extractPence);
@@ -89,7 +99,10 @@ async function main() {
 
   const extractor = env.MOCK_ENGINES
     ? createHeuristicExtractor()
-    : createClaudeExtractor({ model: env.ANALYSIS_MODEL, kind: "brand" });
+    : extractorKind === "openai"
+      ? createOpenAIExtractor({ apiKey: env.OPENAI_API_KEY!, model: extractModel, kind: "brand" })
+      : createClaudeExtractor({ model: extractModel, kind: "brand" });
+  if (!env.MOCK_ENGINES) console.log(`Answers read by ${extractorKind} (${extractModel}).`);
   const study = await runBrandStudy(config, engines, {
     engines: getEngines(env, engines),
     extractor,

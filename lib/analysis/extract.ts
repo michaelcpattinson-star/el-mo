@@ -69,6 +69,62 @@ export function createClaudeExtractor(opts: { model: string; client?: Anthropic;
   };
 }
 
+/**
+ * OpenAI-based extractor (Responses API, strict JSON schema). A cheaper alternative to Claude for
+ * brand studies, or when no Anthropic key is set.
+ */
+export function createOpenAIExtractor(opts: {
+  apiKey: string;
+  model: string;
+  kind?: "local" | "brand";
+  fetchFn?: typeof fetch;
+}): Extractor {
+  const system = opts.kind === "brand" ? BRAND_SYSTEM : SYSTEM;
+  const doFetch = opts.fetchFn ?? fetch;
+  const schema = {
+    type: "object",
+    additionalProperties: false,
+    required: ["businesses"],
+    properties: {
+      businesses: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["name", "url"],
+          properties: { name: { type: "string" }, url: { type: ["string", "null"] } },
+        },
+      },
+    },
+  };
+  return {
+    async extract(answerText, citations) {
+      const sources = citations.length
+        ? `\n\n<sources>\n${citations.map((c) => `- ${c.title ?? ""} ${c.url}`).join("\n")}\n</sources>`
+        : "";
+      const res = await doFetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${opts.apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: opts.model,
+          instructions: system,
+          input: `<answer>\n${answerText}\n</answer>${sources}`,
+          text: { format: { type: "json_schema", name: "extraction", strict: true, schema } },
+        }),
+      });
+      if (!res.ok) throw new Error(`extraction HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const json = (await res.json()) as { output?: { type: string; content?: { type: string; text?: string; refusal?: string }[] }[] };
+      const parts = (json.output ?? []).filter((o) => o.type === "message").flatMap((o) => o.content ?? []);
+      if (parts.some((p) => p.type === "refusal")) throw new Error("extraction refused");
+      const text = parts.find((p) => p.type === "output_text")?.text;
+      if (!text) throw new Error("extraction returned no output");
+      const parsed = ExtractionSchema.safeParse(JSON.parse(text));
+      if (!parsed.success) throw new Error("extraction returned an unexpected shape");
+      return toNamed(parsed.data.businesses);
+    },
+  };
+}
+
 function toNamed(items: { name: string; url: string | null }[]): NamedBusiness[] {
   const seen = new Set<string>();
   const out: NamedBusiness[] = [];
