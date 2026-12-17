@@ -31,7 +31,7 @@ export function GeneralCheckResults({
   return (
     <div>
       <p className="label text-xl">
-        Free check · {label} · asked from {business.town}
+        Free check · {label} · {business.town === "the world" ? "asked worldwide" : `asked from ${business.town}`}
       </p>
       <h1 className="mt-4 text-[2.4rem] sm:text-[4.2rem]">
         Does {label} name <span className="text-[var(--orange-deep)]">{business.name}?</span>

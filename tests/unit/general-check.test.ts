@@ -6,11 +6,13 @@ import {
   checkKey,
   domainOf,
   generalBusinessId,
+  marketCountry,
   placeLabel,
   splitUnique,
   templateQuestions,
   withoutBusinessName,
 } from "@/lib/checks/general";
+import { searchLocation } from "@/lib/engines/types";
 import { buildCheckResult, type ResultAnswerRow } from "@/lib/checks/result";
 import { type CheckStore, startFreeCheck } from "@/lib/checks/start";
 
@@ -69,6 +71,15 @@ describe("general check helpers", () => {
     const b = GeneralCheckInput.parse({ ...baseCheck, town: "OLNEY" });
     expect(checkKey(a)).toBe(checkKey(b));
     expect(checkKey(a)).not.toBe(checkKey({ ...a, engine: "openai" }));
+  });
+
+  it("asks worldwide checks with no location, and one country otherwise", () => {
+    expect(marketCountry("WW")).toBeUndefined();
+    expect(marketCountry("US")).toBe("US");
+    expect(searchLocation({})).toBeUndefined();
+    expect(searchLocation({ country: "US" })).toMatchObject({ country: "US", timezone: "America/New_York" });
+    expect(GeneralCheckInput.safeParse({ ...baseCheck, kind: "brands", town: null, market: "WW" }).success).toBe(true);
+    expect(placeLabel("brands", null, "WW")).toBe("the world");
   });
 
   it("labels where the check is asked from", () => {

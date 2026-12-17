@@ -13,14 +13,24 @@ import type { VerticalSlug } from "@/lib/site/verticals";
 export const KINDS = ["local", "brands", "professional-services"] as const satisfies readonly VerticalSlug[];
 export type CheckKind = (typeof KINDS)[number];
 
-/** Countries a national check can be asked from. One per free check; more are a paid extra. */
+/**
+ * Where a national or global check is asked from: worldwide (no location given to the assistant) or
+ * one country. One per free check; more are a paid extra.
+ */
+export const WORLDWIDE = "WW";
 export const MARKETS = {
+  WW: "the world",
   GB: "the UK",
   US: "the US",
   IE: "Ireland",
   AU: "Australia",
   CA: "Canada",
-} as const satisfies Record<CountryCode, string>;
+} as const satisfies Record<CountryCode | typeof WORLDWIDE, string>;
+
+/** The country to ask from, or undefined for worldwide. */
+export function marketCountry(market: MarketCode): CountryCode | undefined {
+  return market === WORLDWIDE ? undefined : market;
+}
 export type MarketCode = keyof typeof MARKETS;
 export const MARKET_CODES = Object.keys(MARKETS) as MarketCode[];
 

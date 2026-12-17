@@ -2,10 +2,9 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { ENGINE_IDS } from "@/lib/engines/types";
-import { KINDS, MARKET_CODES } from "@/lib/checks/general";
+import { KINDS, MARKET_CODES, type MarketCode, marketCountry } from "@/lib/checks/general";
 import { renderPrompt } from "@/lib/runs/execute";
 import type { LoadedRun, RunRepo } from "@/lib/runs/repo";
-import type { AskLocation } from "@/lib/engines/types";
 import { must } from "./service";
 
 const RunRow = z.object({
@@ -46,9 +45,10 @@ export function createRunRepo(db: SupabaseClient): RunRepo {
         run: { id: run.id, type: run.type, status: run.status },
         business: b,
         engines: run.engines ?? undefined,
+        // Worldwide checks send no location at all. Local ones always ask from a town in a country.
         location: national
-          ? { country: profile.market as AskLocation["country"] }
-          : { town: b.town, country: (profile?.market ?? "GB") as AskLocation["country"] },
+          ? { country: marketCountry(profile.market as MarketCode) }
+          : { town: b.town, country: marketCountry((profile?.market ?? "GB") as MarketCode) ?? "GB" },
         answerKind: national ? ("brand" as const) : ("local" as const),
       };
       // A general free check carries its own questions.

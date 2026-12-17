@@ -126,7 +126,7 @@ export async function askAndAnalyse(
   const asked = await askWithRetry(
     engine,
     task.promptText,
-    loc.town ? { town: loc.town, country: loc.country ?? "GB" } : { country: loc.country ?? "GB" },
+    loc.town ? { town: loc.town, country: loc.country ?? "GB" } : { country: loc.country },
     deps.mock ? { businessName: deps.target.name } : undefined,
     { maxAttempts, sleep },
   );

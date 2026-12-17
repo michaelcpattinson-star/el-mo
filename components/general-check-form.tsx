@@ -49,7 +49,8 @@ export function GeneralCheckForm({
   const [name, setName] = useState("");
   const [website, setWebsite] = useState("");
   const [town, setTown] = useState("");
-  const [market, setMarket] = useState<MarketCode>("GB");
+  // Brands and professional services sell beyond one country, so worldwide is the default.
+  const [market, setMarket] = useState<MarketCode>("WW");
   const [category, setCategory] = useState("");
   const [summary, setSummary] = useState("");
   const [suggestions, setSuggestions] = useState<string[]>([]);
@@ -74,7 +75,7 @@ export function GeneralCheckForm({
         name: name.trim(),
         website: website.trim() || null,
         town: local ? town.trim() : null,
-        market,
+        market: local ? "GB" : market,
         category: withUnique ? category.trim() || null : null,
         unique: withUnique ? unique.trim() || null : null,
       }),
@@ -172,7 +173,7 @@ export function GeneralCheckForm({
           name: name.trim(),
           website: website.trim() || null,
           town: local ? town.trim() : null,
-          market,
+          market: local ? "GB" : market,
           category: category.trim(),
           unique: unique.trim() || null,
           questions: ticked.map((q) => ({ text: q.text, own: q.own })),
@@ -248,11 +249,11 @@ export function GeneralCheckForm({
                 <input id="town" required minLength={2} maxLength={80} value={town} onChange={(e) => setTown(e.target.value)} className={inputCls} placeholder="e.g. Olney" />
               </Field>
             ) : (
-              <Field label="Where are your customers?" id="market" hint="The free check asks from one country. More countries come with the full report.">
+              <Field label="Where are your customers?" id="market" hint="Worldwide asks with no country set. Or pick one country; more countries come with the full report.">
                 <select id="market" value={market} onChange={(e) => setMarket(e.target.value as MarketCode)} className={inputCls}>
                   {MARKET_CODES.map((m) => (
                     <option key={m} value={m}>
-                      {MARKETS[m].replace(/^the /, "The ")}
+                      {m === "WW" ? "Worldwide" : MARKETS[m].replace(/^the /, "The ")}
                     </option>
                   ))}
                 </select>
@@ -320,7 +321,8 @@ export function GeneralCheckForm({
             The questions <span className="text-[var(--orange-deep)]">we&apos;ll ask</span>
           </h1>
           <p className="mt-5 max-w-2xl text-xl font-semibold leading-snug">
-            Asked as a customer in {where} would ask them, without ever saying your name. Untick any that don&apos;t fit.
+            Asked as a customer {market === "WW" && !local ? "anywhere" : `in ${where}`} would ask them, without ever saying
+            your name. Untick any that don&apos;t fit.
           </p>
           <p className="label mt-8 text-lg" aria-live="polite">
             {ticked.length} of {MAX_QUESTIONS} ticked
