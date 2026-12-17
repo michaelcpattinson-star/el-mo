@@ -3,6 +3,7 @@ import { Catchment } from "./catchment";
 import { PrimaryCta, SecondaryCta } from "./cta";
 import { Lineup } from "./lineup";
 import { Pricing } from "./pricing";
+import { Stale } from "./stale";
 import type { Vertical } from "@/lib/site/verticals";
 
 /** Swap {place}, {brand} and friends for plain words, so the bubbles read as real questions. */
@@ -70,14 +71,16 @@ export function VerticalPage({ v }: { v: Vertical }) {
         </ul>
       </section>
 
-      <section className="bg-[var(--ink)] px-5 py-20 text-white sm:px-8">
+      <section id="pricing" className="scroll-mt-20 bg-[var(--ink)] px-5 py-20 text-white sm:px-8">
         <h2 className="text-4xl sm:text-7xl">
-          Start free. <span className="text-[var(--orange)]">Pay as you go.</span>
+          Two ways to use it. <span className="text-[var(--orange)]">Both start free.</span>
         </h2>
         <div className="mt-14">
           <Pricing />
         </div>
       </section>
+
+      <Stale />
     </>
   );
 }

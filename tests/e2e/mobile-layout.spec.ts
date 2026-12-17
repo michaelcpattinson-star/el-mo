@@ -53,7 +53,7 @@ test("landing, confirm and results fit a small phone", async ({ page }) => {
   await page.route("**/api/check", (route) => route.fulfill({ json: { runId: RUN_ID, cached: false } }));
   await page.route(`**/api/check/${RUN_ID}`, (route) => route.fulfill({ json: finished }));
 
-  for (const path of ["/", "/local", "/brands", "/professional-services", "/start"]) {
+  for (const path of ["/", "/local", "/brands", "/professional-services", "/agencies", "/start"]) {
     await page.goto(path);
     await noSideways(page, path);
   }
