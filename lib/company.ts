@@ -14,6 +14,7 @@ export function company() {
     COMPANY_NUMBER: val("COMPANY_NUMBER", "[COMPANY NUMBER]"),
     COMPANY_ADDRESS: val("COMPANY_ADDRESS", "[REGISTERED ADDRESS]"),
     ICO_REGISTRATION: val("ICO_REGISTRATION", "[ICO REGISTRATION NUMBER]"),
-    CONTACT_EMAIL: val("CONTACT_EMAIL", "[CONTACT EMAIL]"),
+    // Placeholder Michael chose on 17 Dec 2026; askedfor.uk and its mailbox are not set up yet.
+    CONTACT_EMAIL: val("CONTACT_EMAIL", "info@askedfor.uk"),
   };
 }
