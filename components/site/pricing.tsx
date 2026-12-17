@@ -1,9 +1,9 @@
 import { PrimaryCta } from "./cta";
 
 const STEPS = [
-  ["Free", "Are you in the answer?", "One quick check on ChatGPT or Gemini. You see straight away whether you're named.", "bg-[var(--orange)]"],
+  ["Free", "Are you in the answer?", "One quick check on ChatGPT or Gemini. You see straight away whether you're named.", "bg-[var(--peach)]"],
   ["£50", "How you compare", "Every assistant you pick, lots more questions, asked from where your customers are. Who gets named instead of you.", "bg-white"],
-  ["+£50", "What to do about it", "Why the assistants pick the others, and 5 changes to make, in order. Yours to keep.", "bg-[var(--sky)]"],
+  ["+£50", "What to do about it", "Why the assistants pick the others, and 5 changes to make, in order. Yours to keep.", "bg-[var(--sky-soft)]"],
   ["Monthly", "We do it for you", "We make the changes, then ask the same questions every month so you can see what moved.", "bg-white"],
 ];
 

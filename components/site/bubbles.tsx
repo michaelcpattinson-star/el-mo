@@ -2,7 +2,7 @@
 const STYLES = [
   "bg-[var(--ink)] text-white",
   "bg-white text-[var(--ink)]",
-  "bg-[var(--sky)] text-[var(--ink)]",
+  "bg-[var(--sky-soft)] text-[var(--ink)]",
 ];
 
 export function BubbleWall({ items, tone = "orange" }: { items: string[]; tone?: "orange" | "white" }) {

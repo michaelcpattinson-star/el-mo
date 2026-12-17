@@ -15,11 +15,11 @@ export function VerticalPage({ v }: { v: Vertical }) {
     <>
       <section className="px-5 pb-20 pt-12 sm:px-8 sm:pt-20" style={{ background: v.color }}>
         <p className="label text-xl">{v.label}</p>
-        <h1 className="mt-4 max-w-6xl text-[2.8rem] sm:text-[5rem] lg:text-[6.5rem]">{v.headline}</h1>
+        <h1 className="mt-4 max-w-6xl text-[2.6rem] sm:text-[4.4rem] lg:text-[5.6rem]">{v.headline}</h1>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.75rem]">{v.lede}</p>
           <div className="flex flex-wrap items-center gap-5 lg:justify-end">
-            <PrimaryCta dark />
+            <PrimaryCta />
             <SecondaryCta href="#questions">The questions</SecondaryCta>
           </div>
         </div>
@@ -44,7 +44,7 @@ export function VerticalPage({ v }: { v: Vertical }) {
         {v.slug === "local" ? <Catchment /> : <ReachTable />}
       </section>
 
-      <section id="questions" className="scroll-mt-20 bg-[var(--orange)] px-5 py-20 sm:px-8">
+      <section id="questions" className="scroll-mt-20 bg-[var(--peach)] px-5 py-20 sm:px-8">
         <h2 className="text-4xl sm:text-7xl">What we ask. A few of them.</h2>
         <p className="mt-6 max-w-2xl text-xl font-semibold">
           The real list runs to about a hundred, built around what you do and what&apos;s different about you. You can
@@ -60,7 +60,7 @@ export function VerticalPage({ v }: { v: Vertical }) {
         <ul className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
           {v.looksAt.map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-4">
-              <span className="big grid aspect-square place-items-center rounded-full bg-[var(--sky)] text-xl">{i + 1}</span>
+              <span className="big grid aspect-square place-items-center rounded-full bg-[var(--sky-soft)] text-xl">{i + 1}</span>
               <span>
                 <span className="big block text-2xl sm:text-3xl">{t}</span>
                 <span className="mt-2 block text-xl leading-snug text-[var(--muted-foreground)]">{d}</span>
@@ -91,7 +91,7 @@ function ReachTable() {
     ["Germany", 6],
   ];
   return (
-    <figure className="bubble bubble-right bg-[var(--sky)] p-7 sm:p-9">
+    <figure className="bubble bubble-right bg-[var(--sky-soft)] p-7 sm:p-9">
       <figcaption className="label text-lg">How often you&apos;re named, by country (made up)</figcaption>
       <ul className="mt-6 space-y-5">
         {rows.map(([c, n]) => (

@@ -86,7 +86,10 @@ a {
   --primary-foreground: #12131a;
   --accent: #ff5a1f;
   --accent-soft: #ffe2d6;
-  --orange: #ff5a1f;
+  --orange: #ff7a45;
+  --peach: #ffeee3;
+  --sky-soft: #e4f3ff;
+  --butter: #fff2c2;
   --ink: #12131a;
   --sky: #a8dcff;
   font-family: "Figtree Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -99,8 +102,8 @@ a {
 .site h3,
 .site .big {
   font-family: "Unbounded Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 0.98;
 }
 

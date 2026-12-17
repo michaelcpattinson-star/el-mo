@@ -41,9 +41,9 @@ export default function HomePage() {
   const local = vertical("local");
   return (
     <>
-      <section className="bg-[var(--orange)] px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
-        <h1 className="max-w-6xl text-[3rem] sm:text-[5.5rem] lg:text-[7.5rem]">
-          Ask AI who&apos;s best. <span className="text-white">Is it you?</span>
+      <section className="bg-[var(--peach)] px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
+        <h1 className="max-w-6xl text-[2.8rem] sm:text-[4.8rem] lg:text-[6.4rem]">
+          Ask AI who&apos;s best. <span className="text-[var(--orange)]">Is it you?</span>
         </h1>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.85rem]">
@@ -51,7 +51,7 @@ export default function HomePage() {
             find out if yours is one of them, and how to get on the list if it isn&apos;t.
           </p>
           <div className="flex flex-wrap items-center gap-5 lg:justify-end">
-            <PrimaryCta dark />
+            <PrimaryCta />
             <SecondaryCta href="#how">How it works</SecondaryCta>
           </div>
         </div>
@@ -93,14 +93,14 @@ export default function HomePage() {
         </p>
       </section>
 
-      <section id="how" aria-labelledby="how-heading" className="scroll-mt-20 bg-[var(--sky)] px-5 py-20 sm:px-8">
+      <section id="how" aria-labelledby="how-heading" className="scroll-mt-20 bg-[var(--sky-soft)] px-5 py-20 sm:px-8">
         <h2 id="how-heading" className="text-4xl sm:text-7xl">
           How it works
         </h2>
         <ol className="mt-14 grid gap-12 lg:grid-cols-3">
           {HOW.map(([t, d], i) => (
             <li key={t}>
-              <p className="big text-8xl text-white [-webkit-text-stroke:3px_var(--ink)]">{i + 1}</p>
+              <p className="big text-7xl text-[var(--orange)]">{i + 1}</p>
               <p className="big mt-4 text-3xl sm:text-4xl">{t}</p>
               <p className="mt-4 text-xl leading-snug">{d}</p>
             </li>

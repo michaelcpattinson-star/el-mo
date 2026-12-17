@@ -13,7 +13,7 @@ export function Lineup({ engine, question, names }: LineupProps) {
   return (
     <figure>
       <p className="label text-lg opacity-70">Someone asks {engine}</p>
-      <p className="bubble big mt-3 w-fit max-w-3xl bg-white px-6 py-4 text-xl text-[var(--ink)] sm:text-3xl">{question}</p>
+      <p className="bubble big mt-3 w-fit max-w-3xl bg-[var(--peach)] px-6 py-4 text-xl text-[var(--ink)] sm:text-3xl">{question}</p>
       <ol className="mt-12 space-y-4">
         {names.map((n, i) => (
           <li key={n.name} className="grid grid-cols-[3.2rem_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[5rem_minmax(0,1fr)]">
