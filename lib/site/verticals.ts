@@ -75,7 +75,7 @@ export const VERTICALS: Vertical[] = [
       body: "AI answers differ between the UK, the US and Australia, because the assistants read different sites in each. We ask from each country you choose and show your share of answers in each, side by side.",
     },
     questions: [
-      "What are the top 10 appointment booking platforms for retailers?",
+      "What are the top 10 project management tools for agencies?",
       "Best alternatives to {competitor}?",
       "Which {category} software is best for a company with 200 sites?",
       "{brand} vs {competitor}: which should I choose?",
@@ -84,13 +84,13 @@ export const VERTICALS: Vertical[] = [
     ],
     example: {
       engine: "Copilot",
-      question: "Top 10 appointment booking software for large retailers?",
+      question: "Top 10 project management tools for large teams?",
       intro: "Here are some widely used options:",
       names: [
-        { name: "Bookwise", note: "strong for multi-site retail." },
-        { name: "Slotline", note: "popular with banks and telecoms." },
-        { name: "QueueFree", note: "good analytics, enterprise pricing." },
-        { name: "Timetable Pro", note: "simple, works well for small chains." },
+        { name: "Taskhive", note: "strong for large, multi-office teams." },
+        { name: "Planwell", note: "popular with banks and telecoms." },
+        { name: "Boardly", note: "good reporting, enterprise pricing." },
+        { name: "Kanbo", note: "simple, works well for small teams." },
       ],
     },
     looksAt: [

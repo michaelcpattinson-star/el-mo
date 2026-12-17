@@ -14,7 +14,7 @@ export const metadata = {
 const ASKED = [
   "Best coffee near Olney?",
   "Plumber who can come today?",
-  "Top 10 appointment booking software",
+  "Top 10 project management tools",
   "Hairdresser who's good with curly hair",
   "Niche AI consultancies in Europe?",
   "Employment lawyer for a small business",

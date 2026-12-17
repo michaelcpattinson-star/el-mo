@@ -49,7 +49,7 @@ export type DraftInput = z.infer<typeof DraftInput>;
 
 /** What we draft for the confirm screens. */
 export const Draft = z.object({
-  /** What they are, in a few words a customer would use ("coffee shop", "appointment booking software"). */
+  /** What they are, in a few words a customer would use ("coffee shop", "project management software"). */
   category: z.string().max(120),
   /** One sentence on what they do, from their website. Empty when we couldn't read it. */
   summary: z.string().max(400),

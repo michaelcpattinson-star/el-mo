@@ -38,7 +38,7 @@ Rules for questions:
 - No duplicates or near-duplicates.
 
 Other fields:
-- category: what they are, in the words a customer would use, lower case, a few words ("coffee shop", "appointment booking software", "employment law firm").
+- category: what they are, in the words a customer would use, lower case, a few words ("coffee shop", "project management software", "employment law firm").
 - summary: one plain sentence on what they do, based only on the website text. Empty string if there is no website text.
 - uniqueSuggestions: up to 5 short phrases (under 8 words) for things that look distinctive about them from the website and that a customer might search for. Concrete, not marketing fluff. Empty if unknown.`;
 
@@ -110,7 +110,7 @@ export function claudeDraftAsk(model: string, client = new Anthropic()): DraftDe
 /** For MOCK_ENGINES and tests: a believable draft without calling anything. */
 export function mockDraftAsk(input: DraftInput): DraftDeps["ask"] {
   return async () => {
-    const category = input.category || (input.kind === "local" ? "coffee shop" : input.kind === "brands" ? "appointment booking software" : "AI consultancy");
+    const category = input.category || (input.kind === "local" ? "coffee shop" : input.kind === "brands" ? "project management software" : "AI consultancy");
     return {
       category,
       summary: `${input.name} is a ${category} (simulated summary).`,
