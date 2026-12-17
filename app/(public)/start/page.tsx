@@ -14,25 +14,26 @@ export default function StartPage() {
   const hasEmail = !email.startsWith("[");
   return (
     <section className="px-5 py-16 sm:px-8">
-      <h1 className="text-[3.2rem] uppercase sm:text-[6.5rem]">
-        First up. <span className="text-[var(--c-pink)]">What are you?</span>
+      <h1 className="text-[2.8rem] sm:text-[5.5rem]">
+        First up. <span className="text-[var(--orange)]">What are you?</span>
       </h1>
       <p className="mt-6 max-w-2xl text-2xl font-bold leading-snug">
         The free check for every kind of business opens soon. Pick one and tell us who you are, and we&apos;ll run
         your first check by hand.
       </p>
-      <ul className="mt-12 border-t border-[var(--border)]">
+      <ul className="mt-12 grid gap-y-9">
         {VERTICALS.map((v) => (
-          <li key={v.slug} className="border-b border-[var(--border)]">
+          <li key={v.slug}>
             <a
               href={hasEmail ? `mailto:${email}?subject=${encodeURIComponent(`Free check: ${v.label}`)}` : `/${v.slug}`}
-              className="group flex items-center justify-between gap-4 py-8"
+              className="bubble group flex items-center justify-between gap-4 p-8 transition-transform hover:-translate-y-1"
+              style={{ background: v.color }}
             >
               <span>
-                <span className="big block text-5xl uppercase transition-transform group-hover:translate-x-3 sm:text-7xl" style={{ color: v.color }}>
+                <span className="big block text-3xl sm:text-5xl">
                   {v.label}
                 </span>
-                <span className="mt-2 block text-lg text-[var(--muted-foreground)]">{v.who.slice(0, 4).join(", ")} and more</span>
+                <span className="mt-2 block text-lg font-semibold">{v.who.slice(0, 4).join(", ")} and more</span>
               </span>
               <span aria-hidden className="big shrink-0 text-4xl sm:text-6xl">
                 →
@@ -43,7 +44,7 @@ export default function StartPage() {
       </ul>
       <p className="mt-8 text-lg text-[var(--muted-foreground)]">
         A dental or aesthetics clinic?{" "}
-        <Link href="/clinics#check" className="font-bold text-white underline">
+        <Link href="/clinics#check" className="font-bold text-[var(--ink)] underline">
           Run the clinic check now
         </Link>
         .

@@ -26,7 +26,7 @@ export interface Vertical {
 
 export const VERTICALS: Vertical[] = [
   {
-    color: "var(--c-yellow)",
+    color: "var(--orange)",
     slug: "local",
     label: "Local businesses",
     kicker: "For the high street, the van and the salon",
@@ -63,7 +63,7 @@ export const VERTICALS: Vertical[] = [
     ],
   },
   {
-    color: "var(--c-violet)",
+    color: "var(--sky)",
     slug: "brands",
     label: "Brands and software",
     kicker: "For companies that sell nationally or worldwide",
@@ -101,7 +101,7 @@ export const VERTICALS: Vertical[] = [
     ],
   },
   {
-    color: "var(--c-orange)",
+    color: "#ffd84d",
     slug: "professional-services",
     label: "Professional services",
     kicker: "For consultancies, firms and specialists",
