@@ -1,6 +1,9 @@
+import "@fontsource-variable/bricolage-grotesque/standard.css";
+import "@fontsource-variable/instrument-sans/standard.css";
 import Link from "next/link";
-import { LogoMark } from "@/components/marketing/logo";
+import { Wordmark } from "@/components/site/wordmark";
 import { company } from "@/lib/company";
+import { VERTICALS } from "@/lib/site/verticals";
 
 /** Values still showing their [PLACEHOLDER] are left out of the footer rather than printed. */
 const isSet = (v: string) => !v.startsWith("[");
@@ -8,56 +11,57 @@ const isSet = (v: string) => !v.startsWith("[");
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const c = company();
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+    <div className="site grain flex min-h-full flex-1 flex-col">
+      <header className="sticky top-0 z-20 border-b border-foreground/10 bg-[var(--background)]/90 backdrop-blur">
         <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
-          <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-            <LogoMark className="h-6 w-6" />
-            {c.BRAND_NAME}
+          <Link href="/" aria-label={`${c.BRAND_NAME} home`}>
+            <Wordmark />
           </Link>
-          <div className="flex items-center gap-1 text-sm sm:gap-2">
+          <div className="flex items-center gap-1 text-[0.95rem]">
+            {VERTICALS.map((v) => (
+              <Link
+                key={v.slug}
+                href={`/${v.slug}`}
+                className="hidden rounded-full px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground lg:inline-block"
+              >
+                {v.label}
+              </Link>
+            ))}
             <Link
-              href="/#how"
-              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
+              href="/#pricing"
+              className="hidden rounded-full px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground md:inline-block"
             >
-              How it works
-            </Link>
-            <Link
-              href="/#questions"
-              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
-            >
-              The questions
-            </Link>
-            <Link
-              href="/#faq"
-              className="hidden rounded-md px-3 py-2 text-muted-foreground hover:text-foreground md:inline-block"
-            >
-              FAQ
+              Pricing
             </Link>
             <Link
               href="/login"
-              className="inline-flex min-h-11 items-center rounded-md px-3 text-muted-foreground hover:text-foreground"
+              className="hidden min-h-11 items-center rounded-full px-3 text-muted-foreground hover:text-foreground sm:inline-flex"
             >
-              Client login
+              Log in
+            </Link>
+            <Link
+              href="/start"
+              className="ml-1 inline-flex min-h-10 items-center rounded-full bg-[var(--ink-green)] px-4 font-semibold text-[var(--primary-foreground)] hover:bg-black"
+            >
+              Free check
             </Link>
           </div>
         </nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="border-t border-border">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-10 text-sm text-muted-foreground sm:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="space-y-2">
-            <p className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <LogoMark className="h-5 w-5" />
-              {c.BRAND_NAME}
+      <footer className="bg-[var(--ink-green)] text-[var(--primary-foreground)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 text-sm sm:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]">
+          <div className="space-y-3">
+            <Wordmark className="text-3xl [&_.marker]:text-[var(--ink-green)]" />
+            <p className="max-w-sm text-[var(--primary-foreground)]/75">
+              We find out whether ChatGPT, Gemini, Perplexity, Claude and Grok name your business when people ask,
+              and help you become the answer.
             </p>
-            <p className="max-w-md">
-              Checks whether ChatGPT, Gemini, Perplexity, Claude and Grok recommend UK dental and aesthetics clinics,
-              then helps fix it.
+            <p className="text-[var(--primary-foreground)]/60">
+              AI answers vary from person to person. Our results are a sample, never a guarantee.
             </p>
-            <p>AI answers vary from person to person. Results are a sample, not a guarantee.</p>
             {isSet(c.COMPANY_NAME) && (
-              <p>
+              <p className="text-[var(--primary-foreground)]/60">
                 {c.COMPANY_NAME}
                 {isSet(c.COMPANY_NUMBER) && `, company number ${c.COMPANY_NUMBER}`}
               </p>
@@ -70,16 +74,33 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               </p>
             )}
           </div>
-          <nav aria-label="Legal" className="flex gap-5 sm:flex-col sm:gap-0">
-            <Link href="/privacy" className="inline-block py-2 hover:text-foreground">
+          <nav aria-label="Who it's for" className="flex flex-col">
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-[var(--primary-foreground)]/50">For</p>
+            {VERTICALS.map((v) => (
+              <Link key={v.slug} href={`/${v.slug}`} className="py-1.5 hover:text-[var(--highlight)]">
+                {v.label}
+              </Link>
+            ))}
+            <Link href="/clinics" className="py-1.5 hover:text-[var(--highlight)]">
+              Dental and aesthetics clinics
+            </Link>
+          </nav>
+          <nav aria-label="Legal" className="flex flex-col">
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-[var(--primary-foreground)]/50">
+              The small print
+            </p>
+            <Link href="/privacy" className="py-1.5 hover:text-[var(--highlight)]">
               Privacy
             </Link>
-            <Link href="/terms" className="inline-block py-2 hover:text-foreground">
+            <Link href="/terms" className="py-1.5 hover:text-[var(--highlight)]">
               Terms
+            </Link>
+            <Link href="/login" className="py-1.5 hover:text-[var(--highlight)]">
+              Client log in
             </Link>
           </nav>
         </div>
       </footer>
-    </>
+    </div>
   );
 }
