@@ -246,7 +246,7 @@ describe("cap message", () => {
     process.env.CONTACT_EMAIL = "hello@example.com";
     expect(capMessage()).toEqual({ error: "I've set a cap on this. If you're keen, email me at hello@example.com.", contactEmail: "hello@example.com" });
     delete process.env.CONTACT_EMAIL;
-    expect(capMessage()).toEqual({ error: "I've set a cap on this. If you're keen, try again tomorrow.", contactEmail: null });
+    expect(capMessage()).toEqual({ error: "I've set a cap on this. If you're keen, email me at info@askedfor.uk.", contactEmail: "info@askedfor.uk" });
     if (before !== undefined) process.env.CONTACT_EMAIL = before;
   });
 });
