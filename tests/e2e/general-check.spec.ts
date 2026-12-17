@@ -110,6 +110,7 @@ test("brands skip the first question from their page and pick a country", async 
   await page.goto("/start?for=brands");
   await expect(page.getByRole("heading", { name: "Who are you?" })).toBeVisible();
   await page.getByLabel("Business name").fill("Brightside");
+  await expect(page.getByLabel("Where are your customers?")).toHaveValue("WW");
   await page.getByLabel("Where are your customers?").selectOption("US");
   await page.getByRole("button", { name: "Next" }).click();
   await expect(page.locator("main [role=alert]")).toHaveText(/drafted a lot of checks/);
