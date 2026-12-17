@@ -285,7 +285,7 @@ export function GeneralCheckForm({
           )}
           <div className="mt-8 grid max-w-3xl gap-6">
             <Field label="What you are, in your customers' words" id="category">
-              <input id="category" required minLength={2} maxLength={120} value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} placeholder={local ? "e.g. coffee shop" : "e.g. appointment booking software"} />
+              <input id="category" required minLength={2} maxLength={120} value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls} placeholder={local ? "e.g. coffee shop" : "e.g. project management software"} />
             </Field>
             <Field label="What's unique about you" id="unique" hint="Optional. Separate things with commas.">
               <textarea id="unique" rows={3} maxLength={600} value={unique} onChange={(e) => setUnique(e.target.value)} className={inputCls} placeholder="e.g. big upstairs room for groups, dog friendly" />
