@@ -48,9 +48,9 @@ export default function HomePage() {
         </h1>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.85rem]">
-            People don&apos;t scroll through Google any more. They ask ChatGPT, and it names two or three places. We
-            find out if yours is one of them. Then you make the changes yourself, or we do them for you and keep
-            checking every month.
+            People don&apos;t just Google any more. They ask ChatGPT who&apos;s best, and it names a handful. We&apos;ll
+            show you whether you&apos;re one of them and who it names instead. Then we&apos;ll tell you what to change,
+            or do it for you.
           </p>
           <div className="flex flex-wrap items-center gap-5 lg:justify-end">
             <PrimaryCta />
