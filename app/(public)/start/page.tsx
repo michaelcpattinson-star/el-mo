@@ -13,37 +13,37 @@ export default function StartPage() {
   const email = company().CONTACT_EMAIL;
   const hasEmail = !email.startsWith("[");
   return (
-    <section className="mx-auto max-w-4xl px-5 py-20">
-      <h1 className="text-[3rem] sm:text-7xl">
-        First, <em className="italic">what kind of business</em> are you?
+    <section className="px-5 py-16 sm:px-8">
+      <h1 className="text-[3.2rem] uppercase sm:text-[6.5rem]">
+        First up. <span className="text-[var(--c-pink)]">What are you?</span>
       </h1>
-      <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        The free check for every kind of business opens soon. Tell us who you are and we&apos;ll run your first one
-        by hand, free.
+      <p className="mt-6 max-w-2xl text-2xl font-bold leading-snug">
+        The free check for every kind of business opens soon. Pick one and tell us who you are, and we&apos;ll run
+        your first check by hand.
       </p>
-      <ul className="mt-12 border-t-4 border-black">
+      <ul className="mt-12 border-t border-[var(--border)]">
         {VERTICALS.map((v) => (
-          <li key={v.slug}>
+          <li key={v.slug} className="border-b border-[var(--border)]">
             <a
-              href={
-                hasEmail
-                  ? `mailto:${email}?subject=${encodeURIComponent(`Free check: ${v.label}`)}`
-                  : `/${v.slug}`
-              }
-              className="group flex items-center justify-between gap-4 border-b border-black py-6"
+              href={hasEmail ? `mailto:${email}?subject=${encodeURIComponent(`Free check: ${v.label}`)}` : `/${v.slug}`}
+              className="group flex items-center justify-between gap-4 py-8"
             >
               <span>
-                <span className="serif block text-4xl group-hover:underline">{v.label}</span>
-                <span className="mt-1 block text-[var(--muted-foreground)]">{v.who.slice(0, 4).join(", ")}…</span>
+                <span className="big block text-5xl uppercase transition-transform group-hover:translate-x-3 sm:text-7xl" style={{ color: v.color }}>
+                  {v.label}
+                </span>
+                <span className="mt-2 block text-lg text-[var(--muted-foreground)]">{v.who.slice(0, 4).join(", ")} and more</span>
               </span>
-              <span aria-hidden className="serif text-4xl text-[var(--ink)]">→</span>
+              <span aria-hidden className="big shrink-0 text-4xl sm:text-6xl">
+                →
+              </span>
             </a>
           </li>
         ))}
       </ul>
-      <p className="mt-8 text-muted-foreground">
+      <p className="mt-8 text-lg text-[var(--muted-foreground)]">
         A dental or aesthetics clinic?{" "}
-        <Link href="/clinics#check" className="font-semibold text-foreground underline">
+        <Link href="/clinics#check" className="font-bold text-white underline">
           Run the clinic check now
         </Link>
         .

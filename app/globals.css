@@ -71,23 +71,27 @@ a {
 }
 
 /*
- * Public site, design round 3 ("the paper"): white paper, black rules, newspaper serif headlines
- * (Newsreader), Archivo for reading, and one ultramarine for "you". Square corners throughout.
- * Scoped to .site so the client app and admin keep their own tokens.
+ * Public site, round 5 (Michael's steer, 17 Dec 2026: the loud, colourful festival look).
+ * Black page, very heavy Figtree, a different bright for each big line, scrolling tickers,
+ * pill buttons. Scoped to .site so the client app and admin keep their own tokens.
  */
 .site {
-  --background: #ffffff;
-  --foreground: #111111;
-  --muted: #f3f3f1;
-  --muted-foreground: #555555;
-  --border: #d4d4d0;
-  --primary: #1d35c9;
-  --primary-foreground: #ffffff;
-  --accent: #1d35c9;
-  --accent-soft: #e8ebfb;
-  --ink: #1d35c9;
-  --radius: 0;
-  font-family: "Archivo Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --background: #000000;
+  --foreground: #ffffff;
+  --muted: #141414;
+  --muted-foreground: #bdbdbd;
+  --border: #333333;
+  --primary: #ff7ac0;
+  --primary-foreground: #000000;
+  --accent: #ff7ac0;
+  --accent-soft: #3a1a2c;
+  --c-pink: #ff7ac0;
+  --c-yellow: #ffc81e;
+  --c-violet: #6b55ff;
+  --c-red: #ff4b33;
+  --c-green: #22b358;
+  --c-orange: #ff8a3d;
+  font-family: "Figtree Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
 }
@@ -95,33 +99,38 @@ a {
 .site h1,
 .site h2,
 .site h3,
-.site .serif {
-  font-family: "Newsreader Variable", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 1;
+.site .big {
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
 }
 
 .site .label {
-  font-stretch: 75%;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
-  line-height: 1.2;
-}
-
-.site .leader {
-  flex: 1;
-  min-width: 1.5rem;
-  border-bottom: 2px dotted currentColor;
-  transform: translateY(-0.35em);
-  margin: 0 0.6rem;
-  opacity: 0.6;
+  letter-spacing: 0.02em;
 }
 
 .site ::selection {
-  background: var(--accent-soft);
+  background: var(--c-pink);
+  color: #000;
+}
+
+/* A line of text that scrolls sideways forever. Stops for people who ask for less motion. */
+.site .ticker {
+  display: flex;
+  width: max-content;
+  animation: ticker 40s linear infinite;
+}
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site .ticker {
+    animation: none;
+  }
 }
 
 /* Design round 1, "Poster": white, ultramarine, black. Archivo at its narrowest for headlines. */

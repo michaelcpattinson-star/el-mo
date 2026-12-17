@@ -1,7 +1,9 @@
-import { AnswerCard } from "./answer-card";
 import { Catchment } from "./catchment";
+import { bright } from "./colors";
 import { PrimaryCta, SecondaryCta } from "./cta";
+import { Lineup } from "./lineup";
 import { Pricing } from "./pricing";
+import { Ticker } from "./ticker";
 import type { Vertical } from "@/lib/site/verticals";
 
 function Fill({ text }: { text: string }) {
@@ -10,7 +12,7 @@ function Fill({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         /^\{[a-z]+\}$/.test(p) ? (
-          <span key={i} className="whitespace-nowrap not-italic text-[var(--ink)] underline decoration-2 underline-offset-4">
+          <span key={i} className="text-[var(--c-pink)]">
             {p === "{place}" ? "your area" : `your ${p.slice(1, -1)}`}
           </span>
         ) : (
@@ -25,79 +27,74 @@ function Fill({ text }: { text: string }) {
 export function VerticalPage({ v }: { v: Vertical }) {
   return (
     <>
-      <section className="mx-auto max-w-7xl px-5 pt-6 sm:px-6">
-        <div className="bg-[var(--ink)] text-white">
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-12 px-6 py-12 sm:px-10 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-            <div>
-              <p className="label text-white/75">{v.label}</p>
-              <h1 className="mt-5 text-[3rem] sm:text-7xl">{v.headline}</h1>
-              <p className="mt-7 max-w-xl text-xl leading-relaxed text-white/85">{v.lede}</p>
-              <div className="mt-9 flex flex-wrap items-center gap-6">
-                <PrimaryCta inverse />
-                <SecondaryCta href="#questions" inverse>
-                  See the questions
-                </SecondaryCta>
-              </div>
-            </div>
-            <div className="bg-white p-5 shadow-[8px_8px_0_#000] sm:p-7">
-              <AnswerCard {...v.example} />
-            </div>
+      <section className="px-5 pb-16 pt-10 sm:px-8 sm:pt-16">
+        <p className="label text-xl" style={{ color: v.color }}>
+          {v.label}
+        </p>
+        <h1 className="mt-4 text-[3.2rem] uppercase sm:text-[6.5rem] lg:text-[8.5rem]">{v.headline}</h1>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
+          <p className="max-w-3xl text-2xl font-bold leading-snug sm:text-[1.9rem]">{v.lede}</p>
+          <div className="flex flex-wrap gap-3 lg:justify-end">
+            <PrimaryCta />
+            <SecondaryCta href="#questions">The questions</SecondaryCta>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 sm:px-6">
-        <p className="serif border-b border-black py-6 text-xl leading-relaxed sm:text-2xl">
-          <span className="label mr-3 align-middle not-italic">Who this is for</span>
-          {v.who.join(" · ")}
-        </p>
+      <Ticker items={v.who} bg={v.color} />
+
+      <section className="px-5 py-20 sm:px-8">
+        <Lineup {...v.example} />
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-6 lg:grid-cols-2 lg:items-center">
+      <section className="grid gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:items-center">
         <div>
-          <h2 className="text-5xl sm:text-6xl">{v.reach.title}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-[var(--muted-foreground)]">{v.reach.body}</p>
+          <h2 className="text-5xl uppercase sm:text-7xl">{v.reach.title}</h2>
+          <p className="mt-6 text-xl leading-snug text-[var(--muted-foreground)] sm:text-2xl">{v.reach.body}</p>
         </div>
         {v.slug === "local" ? <Catchment /> : <ReachTable />}
       </section>
 
-      <section id="questions" className="scroll-mt-10 bg-[var(--muted)]">
-        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-          <div>
-            <h2 className="text-5xl sm:text-6xl">The kind of thing we ask</h2>
-            <p className="mt-5 text-lg leading-relaxed text-[var(--muted-foreground)]">
-              A few of them. The real list runs to around a hundred, built around what you do and what makes you
-              different. You can add your own too.
-            </p>
-          </div>
-          <ol className="border-t-4 border-black">
-            {v.questions.map((q, i) => (
-              <li key={q} className="grid grid-cols-[2.5rem_minmax(0,1fr)] border-b border-black py-4">
-                <span className="serif text-xl text-[var(--ink)]">{i + 1}.</span>
-                <span className="serif text-2xl italic leading-snug">
-                  &ldquo;<Fill text={q} />&rdquo;
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section id="questions" className="scroll-mt-20 px-5 py-20 sm:px-8">
+        <h2 className="text-5xl uppercase sm:text-8xl">
+          What we ask. <span style={{ color: v.color }}>A few of them.</span>
+        </h2>
+        <p className="mt-6 max-w-2xl text-xl text-[var(--muted-foreground)]">
+          The real list runs to about a hundred, built around what you do and what&apos;s different about you. You can
+          add your own.
+        </p>
+        <ol className="mt-12 space-y-5">
+          {v.questions.map((q) => (
+            <li key={q} className="big text-3xl leading-[1.05] sm:text-5xl">
+              &ldquo;<Fill text={q} />&rdquo;
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6">
-        <h2 className="max-w-3xl text-5xl sm:text-6xl">What we look at when you&apos;re not named</h2>
-        <ul className="mt-12 grid border-t-4 border-black sm:grid-cols-2">
+      <section className="bg-white px-5 py-20 text-black sm:px-8">
+        <h2 className="text-5xl uppercase sm:text-8xl">If you&apos;re not named, we look at</h2>
+        <ul className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2">
           {v.looksAt.map(([t, d], i) => (
-            <li key={t} className={`border-b border-black py-6 ${i % 2 === 1 ? "sm:border-l sm:pl-8" : "sm:pr-8"}`}>
-              <h3 className="text-3xl">{t}</h3>
-              <p className="mt-2 leading-relaxed text-[var(--muted-foreground)]">{d}</p>
+            <li key={t}>
+              <p className="big text-4xl uppercase sm:text-5xl" style={{ color: bright(i) === "var(--c-yellow)" ? "#000" : bright(i) }}>
+                {t}
+              </p>
+              <p className="mt-3 text-xl font-semibold leading-snug">{d}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-        <h2 className="text-5xl sm:text-6xl">Start free. Pay only for the next step.</h2>
-        <Pricing />
+      <section className="px-5 py-20 sm:px-8">
+        <h2 className="text-5xl uppercase sm:text-8xl">
+          Start free.
+          <br />
+          <span className="text-[var(--c-green)]">Pay as you go.</span>
+        </h2>
+        <div className="mt-12">
+          <Pricing />
+        </div>
       </section>
     </>
   );
@@ -106,25 +103,26 @@ export function VerticalPage({ v }: { v: Vertical }) {
 /** For national and global buyers: share of answers by country. Made-up figures. */
 function ReachTable() {
   const rows: [string, number][] = [
-    ["United Kingdom", 34],
+    ["UK", 34],
     ["Australia", 21],
-    ["United States", 12],
+    ["USA", 12],
     ["Germany", 6],
   ];
   return (
-    <figure className="border-t-4 border-black">
-      <figcaption className="flex justify-between border-b border-black py-2.5">
-        <span className="label">Share of answers that name you</span>
-        <span className="label text-[var(--muted-foreground)]">Made-up example</span>
-      </figcaption>
-      <ul>
-        {rows.map(([c, n]) => (
-          <li key={c} className="grid grid-cols-[9rem_minmax(0,1fr)_3.5rem] items-center gap-4 border-b border-[var(--border)] py-4">
-            <span>{c}</span>
-            <span className="h-4 bg-[var(--muted)]">
-              <span className="block h-4 bg-[var(--ink)]" style={{ width: `${n * 2}%` }} />
-            </span>
-            <span className="serif text-right text-2xl">{n}%</span>
+    <figure className="rounded-[2rem] bg-[#111] p-6 sm:p-8">
+      <figcaption className="label text-[var(--muted-foreground)]">How often you&apos;re named, by country · made up</figcaption>
+      <ul className="mt-6 space-y-5">
+        {rows.map(([c, n], i) => (
+          <li key={c}>
+            <div className="flex items-baseline justify-between">
+              <span className="text-2xl font-extrabold">{c}</span>
+              <span className="big text-4xl" style={{ color: bright(i + 1) }}>
+                {n}%
+              </span>
+            </div>
+            <div className="mt-2 h-4 rounded-full bg-[#2a2a2a]">
+              <div className="h-4 rounded-full" style={{ width: `${n * 2}%`, background: bright(i + 1) }} />
+            </div>
           </li>
         ))}
       </ul>

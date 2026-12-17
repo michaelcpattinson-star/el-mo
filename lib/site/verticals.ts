@@ -20,10 +20,13 @@ export interface Vertical {
     names: { name: string; note: string; you?: boolean }[];
   };
   looksAt: [string, string][];
+  /** This vertical's bright, from the site palette. */
+  color: string;
 }
 
 export const VERTICALS: Vertical[] = [
   {
+    color: "var(--c-yellow)",
     slug: "local",
     label: "Local businesses",
     kicker: "For the high street, the van and the salon",
@@ -60,6 +63,7 @@ export const VERTICALS: Vertical[] = [
     ],
   },
   {
+    color: "var(--c-violet)",
     slug: "brands",
     label: "Brands and software",
     kicker: "For companies that sell nationally or worldwide",
@@ -97,6 +101,7 @@ export const VERTICALS: Vertical[] = [
     ],
   },
   {
+    color: "var(--c-orange)",
     slug: "professional-services",
     label: "Professional services",
     kicker: "For consultancies, firms and specialists",

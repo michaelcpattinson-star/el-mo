@@ -1,31 +1,33 @@
-import Link from "next/link";
+import { PrimaryCta } from "./cta";
+import { bright } from "./colors";
 
 const STEPS = [
-  ["Are you in the answer?", "Free", "One quick check on ChatGPT or Gemini. You see straight away whether you're named."],
-  ["How you compare", "£50", "Every assistant you pick, many more questions, asked from where your customers are. Who's named instead of you."],
-  ["What to do about it", "+£50", "Why the assistants pick the others, and five specific changes, in order. Yours to keep."],
-  ["We do it for you", "Monthly", "We make the changes, then ask the same questions every month so you can see what moved."],
+  ["Free", "Are you in the answer?", "One quick check on ChatGPT or Gemini. You see straight away whether you're named."],
+  ["£50", "How you compare", "Every assistant you pick, lots more questions, asked from where your customers are. Who gets named instead of you."],
+  ["+£50", "What to do about it", "Why the assistants pick the others, and 5 changes to make, in order. Yours to keep."],
+  ["Monthly", "We do it for you", "We make the changes, then ask the same questions every month so you can see what moved."],
 ];
 
-/** The price list, set like a café menu. Prices Michael set on 17 Dec 2026; done-for-you not priced yet. */
+/** The price list as a run of big coloured prices. Prices Michael set on 17 Dec 2026. */
 export function Pricing() {
   return (
     <div>
-      <ul className="space-y-7 border-t-4 border-black pt-7">
-        {STEPS.map(([t, p, d]) => (
-          <li key={t}>
-            <p className="flex items-baseline">
-              <span className="serif text-[1.9rem] leading-tight">{t}</span>
-              <span className="leader" />
-              <span className="serif text-[1.9rem] leading-tight text-[var(--ink)]">{p}</span>
-            </p>
-            <p className="mt-1.5 max-w-xl text-[var(--muted-foreground)]">{d}</p>
+      <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+        {STEPS.map(([p, t, d], i) => (
+          <li key={t} className="grid gap-x-10 gap-y-2 py-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-center">
+            <span className="big text-6xl sm:text-8xl" style={{ color: bright(i + 1) }}>
+              {p}
+            </span>
+            <span>
+              <span className="block text-2xl font-extrabold sm:text-3xl">{t}</span>
+              <span className="mt-1 block text-lg text-[var(--muted-foreground)]">{d}</span>
+            </span>
           </li>
         ))}
       </ul>
-      <Link href="/start" className="mt-8 inline-block font-semibold underline underline-offset-4">
-        Start with the free check
-      </Link>
+      <div className="mt-10">
+        <PrimaryCta>Start free</PrimaryCta>
+      </div>
     </div>
   );
 }

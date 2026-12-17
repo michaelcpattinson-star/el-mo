@@ -1,3 +1,8 @@
+/** The AskedFor wordmark: heavy lowercase, with the "for" in pink. */
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={`serif text-[2.4rem] leading-none tracking-[-0.03em] ${className}`}>AskedFor</span>;
+  return (
+    <span className={`big text-[1.7rem] sm:text-[2rem] lowercase leading-none ${className}`}>
+      asked<span className="text-[var(--c-pink)]">for</span>
+    </span>
+  );
 }
