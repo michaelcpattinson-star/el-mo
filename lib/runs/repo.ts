@@ -3,7 +3,7 @@ import type { ScoreSummary } from "@/lib/analysis/score";
 import type { AskLocation, Citation, EngineId } from "@/lib/engines/types";
 import type { RunOutcome, RunPrompt } from "./execute";
 
-export type RunType = "free_check" | "baseline" | "weekly";
+export type RunType = "free_check" | "full_check" | "baseline" | "weekly";
 
 export interface LoadedRun {
   run: { id: string; type: RunType; status: string };

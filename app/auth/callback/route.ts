@@ -5,7 +5,7 @@ import { userDb } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
   const next = request.nextUrl.searchParams.get("next") ?? "/app";
-  const safeNext = next.startsWith("/app") || next.startsWith("/admin") ? next : "/app";
+  const safeNext = next.startsWith("/app") || next.startsWith("/admin") || next.startsWith("/account") ? next : "/app";
   if (code) {
     const db = await userDb();
     const { error } = await db.auth.exchangeCodeForSession(code);

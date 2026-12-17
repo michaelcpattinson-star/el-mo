@@ -83,6 +83,8 @@ const base = z.object({
   /** Stripe Payment Links (one per plan, made in the Stripe dashboard). */
   STRIPE_LINK_STARTER: z.url().optional(),
   STRIPE_LINK_GROWTH: z.url().optional(),
+  /** Price of the paid full check ("How you compare"), in pence. Charged with Stripe Checkout. */
+  FULL_CHECK_PRICE_PENCE: z.coerce.number().int().positive().default(5000),
 
   /** PostHog project key. Events are sent from the server only, so no cookies are set. */
   POSTHOG_KEY: z.string().optional(),

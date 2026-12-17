@@ -8,12 +8,12 @@ export interface LoginState {
   error: string | null;
 }
 
-/** Send a magic link. Only existing (invited) users can sign in: no self sign-up. */
+/** Send a magic link. Only existing users (invited clients, buyers) can sign in: no self sign-up. */
 export async function sendMagicLink(_prev: LoginState, form: FormData): Promise<LoginState> {
   const email = z.email().safeParse(String(form.get("email") ?? "").trim().toLowerCase());
   if (!email.success) return { sent: false, error: "Please enter a valid email address." };
   const next = String(form.get("next") ?? "/app");
-  const safeNext = next.startsWith("/app") || next.startsWith("/admin") ? next : "/app";
+  const safeNext = next.startsWith("/app") || next.startsWith("/admin") || next.startsWith("/account") ? next : "/app";
   const db = await userDb();
   const appUrl = process.env.APP_URL ?? "http://localhost:3000";
   const { error } = await db.auth.signInWithOtp({

@@ -1,8 +1,9 @@
 import type { CheckResult } from "@/lib/checks/result";
 import { ENGINE_IDS, ENGINE_LABELS as LABELS } from "@/lib/engines/types";
+import { BuyFullCheck } from "./buy-full-check";
 
 const NEXT_STEPS = [
-  ["£50", "How you compare", "Every assistant you pick, lots more questions, asked from where your customers are. Who gets named instead of you, and how often."],
+  ["£50", "How you compare", "These questions asked on every assistant: ChatGPT, Gemini, Perplexity, Claude and more. Who gets named instead of you, and how often, assistant by assistant."],
   ["+£50", "What to do about it", "Why the assistants pick the others, and the 5 changes that would get you named, in order."],
 ] as const;
 
@@ -11,7 +12,16 @@ const NEXT_STEPS = [
  * verdict, the names picked instead, and every question with its answer; comparing and fixing are
  * the paid steps shown locked underneath.
  */
-export function GeneralCheckResults({ result, contactEmail }: { result: CheckResult; contactEmail: string | null }) {
+export function GeneralCheckResults({
+  result,
+  contactEmail,
+  fullCheckPrice = null,
+}: {
+  result: CheckResult;
+  contactEmail: string | null;
+  /** "£50" when payments are switched on, so the first paid step can be bought here. */
+  fullCheckPrice?: string | null;
+}) {
   const engine = ENGINE_IDS.find((e) => e in result.progress) ?? "gemini";
   const label = LABELS[engine];
   const { business, summary } = result;
@@ -117,11 +127,15 @@ export function GeneralCheckResults({ result, contactEmail }: { result: CheckRes
                 <span className="big text-5xl">{price}</span>
                 <span className="mt-5 block text-2xl font-extrabold">{title}</span>
                 <span className="mt-2 block text-lg leading-snug">{body}</span>
-                <span className="label mt-5 block text-lg">Opening soon</span>
+                {i === 0 && fullCheckPrice ? (
+                  <BuyFullCheck runId={result.runId} price={fullCheckPrice} />
+                ) : (
+                  <span className="label mt-5 block text-lg">Opening soon</span>
+                )}
               </li>
             ))}
           </ul>
-          {contactEmail && (
+          {contactEmail && !fullCheckPrice && (
             <p className="mt-10 text-xl">
               Want it now?{" "}
               <a

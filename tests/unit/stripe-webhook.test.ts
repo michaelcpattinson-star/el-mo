@@ -53,4 +53,28 @@ describe("Stripe webhook", () => {
     await POST(signed({ id: "evt_4", type: "checkout.session.completed", data: { object: { mode: "payment" } } }));
     expect(send).not.toHaveBeenCalled();
   });
+
+  it("queues a paid full check under its purchase id", async () => {
+    const res = await POST(
+      signed({
+        id: "evt_5",
+        type: "checkout.session.completed",
+        data: { object: { mode: "payment", payment_status: "paid", metadata: { product: "full_check", purchaseId: "pur-1" }, customer_details: { email: "jo@shop.co.uk" }, payment_intent: "pi_1" } },
+      }),
+    );
+    expect(res.status).toBe(200);
+    expect(send).toHaveBeenCalledWith({
+      id: "full-check-paid-pur-1",
+      name: "billing/full-check.paid",
+      data: { purchaseId: "pur-1", email: "jo@shop.co.uk", paymentId: "pi_1" },
+    });
+  });
+
+  it("waits for a full check paid by a slower method to clear", async () => {
+    const object = { mode: "payment", payment_status: "unpaid", metadata: { product: "full_check", purchaseId: "pur-2" }, customer_details: { email: "jo@shop.co.uk" }, payment_intent: "pi_2" };
+    await POST(signed({ id: "evt_6", type: "checkout.session.completed", data: { object } }));
+    expect(send).not.toHaveBeenCalled();
+    await POST(signed({ id: "evt_7", type: "checkout.session.async_payment_succeeded", data: { object: { ...object, payment_status: "paid" } } }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: "full-check-paid-pur-2" }));
+  });
 });

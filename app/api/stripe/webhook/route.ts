@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { env } from "@/lib/env";
 import { inngest } from "@/inngest/client";
 import { CHECKOUT_COMPLETED, SUBSCRIPTION_CHANGED } from "@/inngest/billing";
+import { FULL_CHECK_PAID, fullCheckPaidEventId, paidFullCheck } from "@/lib/billing/full-check";
 
 /**
  * Stripe webhook. Verifies the signature, then hands work to Inngest so it is retried on failure.
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
   switch (event.type) {
     case "checkout.session.completed": {
       const s = event.data.object;
+      // A one-off full check: queued under the purchase id, so the success page can't start it twice.
+      const full = paidFullCheck(s);
+      if (full) {
+        await inngest.send({ id: fullCheckPaidEventId(full.purchaseId), name: FULL_CHECK_PAID, data: full });
+        break;
+      }
       if (s.mode !== "subscription") break;
       await inngest.send({
         id: event.id,
@@ -34,6 +41,11 @@ export async function POST(request: Request) {
           email: s.customer_details?.email ?? null,
         },
       });
+      break;
+    }
+    case "checkout.session.async_payment_succeeded": {
+      const full = paidFullCheck(event.data.object);
+      if (full) await inngest.send({ id: fullCheckPaidEventId(full.purchaseId), name: FULL_CHECK_PAID, data: full });
       break;
     }
     case "customer.subscription.updated":

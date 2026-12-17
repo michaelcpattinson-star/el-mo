@@ -1,7 +1,7 @@
 import { escapeHtml } from "@/lib/html";
 
 export interface DigestRun {
-  type: "free_check" | "baseline" | "weekly";
+  type: "free_check" | "full_check" | "baseline" | "weekly";
   status: "queued" | "running" | "completed" | "partial" | "failed";
   api_cost_pence: number;
 }

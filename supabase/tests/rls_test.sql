@@ -30,6 +30,10 @@ insert into fix_draft (client_id, month, kind, title, content, status) values
   ('20000000-0000-0000-0000-00000000000a', '2026-11-01', 'faq_page', 'FAQ', 'x', 'approved'),
   ('20000000-0000-0000-0000-00000000000a', '2026-11-01', 'gbp_post', 'Post', 'x', 'draft'),
   ('20000000-0000-0000-0000-00000000000b', '2026-11-01', 'faq_page', 'FAQ', 'x', 'approved');
+insert into purchase (business_id, amount_pence, status, email) values
+  ('10000000-0000-0000-0000-00000000000b', 5000, 'paid', 'buyer@example.com'),
+  ('10000000-0000-0000-0000-00000000000b', 5000, 'pending', 'buyer@example.com'),
+  ('10000000-0000-0000-0000-00000000000b', 5000, 'paid', 'someone-else@example.com');
 
 -- Client A
 set local role authenticated;
@@ -47,6 +51,18 @@ do $$ begin
   assert (select count(*) from api_hit) = 0, 'clients must not see rate limit rows';
   assert (select count(*) from monthly_report) = 1, 'client A should see only its own sent monthly report';
   assert (select count(*) from fix_draft) = 1, 'client A should see only its own approved fix drafts';
+  assert (select count(*) from purchase) = 0, 'client A should see no one else''s purchases';
+end $$;
+
+-- A buyer (no client) sees their own paid purchases, matched on the email they signed in with
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+select set_config('request.jwt.claims', '{"app_metadata":{},"email":"Buyer@Example.com"}', true);
+do $$ begin
+  assert (select count(*) from purchase) = 1, 'buyer should see only their own paid purchase';
+end $$;
+do $$ begin
+  update purchase set status = 'paid' where status = 'pending';
+  assert not found, 'buyer must not be able to mark a purchase paid';
 end $$;
 do $$ begin
   begin
@@ -67,6 +83,7 @@ do $$ begin
   assert (select count(*) from client_overview) = 2, 'admin should see all clients';
   assert (select count(*) from monthly_report) = 3, 'admin should see all monthly reports, drafts included';
   assert (select count(*) from fix_draft) = 3, 'admin should see all fix drafts';
+  assert (select count(*) from purchase) = 3, 'admin should see all purchases';
 end $$;
 
 reset role;

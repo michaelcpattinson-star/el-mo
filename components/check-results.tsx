@@ -5,20 +5,24 @@ import type { CheckResult } from "@/lib/checks/result";
 import { ENGINE_IDS, ENGINE_LABELS as LABELS } from "@/lib/engines/types";
 import { naturalList } from "@/lib/text";
 import { EmailGate } from "./email-gate";
+import { FullCheckResults } from "./full-check-results";
 import { GeneralCheckResults } from "./general-check-results";
 
 const POLL_MS = 2000;
-const GIVE_UP_MS = 4 * 60 * 1000;
+const GIVE_UP_MS = 10 * 60 * 1000;
 
 export function CheckResults({
   runId,
   showEmailGate = true,
   contactEmail = null,
+  fullCheckPrice = null,
 }: {
   runId: string;
   showEmailGate?: boolean;
   /** Shown on general checks as "email us for the full report". */
   contactEmail?: string | null;
+  /** Price of the full check when payments are on, e.g. "£50". */
+  fullCheckPrice?: string | null;
 }) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +67,11 @@ export function CheckResults({
   if (result.kind) {
     return (
       <>
-        <GeneralCheckResults result={result} contactEmail={contactEmail} />
+        {result.paid ? (
+          <FullCheckResults result={result} contactEmail={contactEmail} />
+        ) : (
+          <GeneralCheckResults result={result} contactEmail={contactEmail} fullCheckPrice={fullCheckPrice} />
+        )}
         {error && <Alert>{error}</Alert>}
       </>
     );

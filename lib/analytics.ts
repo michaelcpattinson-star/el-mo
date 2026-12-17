@@ -12,7 +12,9 @@ export type AnalyticsEvent =
   | "client_cancelled"
   | "weekly_run_completed"
   | "fix_logged"
-  | "api_cost_recorded";
+  | "api_cost_recorded"
+  | "checkout_started"
+  | "full_check_paid";
 
 type Props = Record<string, string | number | boolean | null>;
 
