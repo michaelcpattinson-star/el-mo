@@ -43,7 +43,7 @@ export default function HomePage() {
     <>
       <section className="bg-[var(--peach)] px-5 pb-20 pt-12 sm:px-8 sm:pt-20">
         <h1 className="max-w-6xl text-[2.8rem] sm:text-[4.8rem] lg:text-[6.4rem]">
-          Ask AI who&apos;s best. <span className="text-[var(--orange)]">Is it you?</span>
+          Ask AI who&apos;s best. <span className="text-[var(--orange-deep)]">Is it you?</span>
         </h1>
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.85rem]">
@@ -100,7 +100,7 @@ export default function HomePage() {
         <ol className="mt-14 grid gap-12 lg:grid-cols-3">
           {HOW.map(([t, d], i) => (
             <li key={t}>
-              <p className="big text-7xl text-[var(--orange)]">{i + 1}</p>
+              <p className="big text-7xl text-[var(--orange-deep)]">{i + 1}</p>
               <p className="big mt-4 text-3xl sm:text-4xl">{t}</p>
               <p className="mt-4 text-xl leading-snug">{d}</p>
             </li>
@@ -123,7 +123,7 @@ export default function HomePage() {
       <section className="px-5 py-24 sm:px-8">
         <p className="big max-w-6xl text-3xl sm:text-6xl">
           Nobody can promise ChatGPT will recommend you.{" "}
-          <span className="text-[var(--orange)]">Anyone who does is guessing.</span>
+          <span className="text-[var(--orange-deep)]">Anyone who does is guessing.</span>
         </p>
         <p className="mt-8 max-w-2xl text-xl leading-snug text-[var(--muted-foreground)]">
           What we can do is show you where you stand, and check every month whether the changes worked.

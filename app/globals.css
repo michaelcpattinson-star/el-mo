@@ -84,9 +84,11 @@ a {
   --border: #12131a;
   --primary: #ff5a1f;
   --primary-foreground: #12131a;
-  --accent: #ff5a1f;
-  --accent-soft: #ffe2d6;
+  --accent: #c2410c;
+  --accent-soft: #fff4ee;
   --orange: #ff7a45;
+  /* Orange for big text on light backgrounds: passes 3:1 on white and peach. */
+  --orange-deep: #de4a12;
   --peach: #ffeee3;
   --sky-soft: #e4f3ff;
   --butter: #fff2c2;
@@ -136,44 +138,4 @@ a {
   left: auto;
   right: 1.6rem;
   clip-path: polygon(0 0, 100% 0, 100% 100%);
-}
-
-/* Design round 1, "Poster": white, ultramarine, black. Archivo at its narrowest for headlines. */
-.d1 {
-  font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  background: #fff;
-  color: #0a0a0a;
-}
-.d1 .cond {
-  font-stretch: 62%;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.86;
-}
-
-/* Design round 2, "Paper of record": newspaper serif headlines, ruled tables, one ink blue. */
-.d2 {
-  font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
-  background: #fff;
-  color: #111;
-}
-.d2 .serif {
-  font-family: "Newsreader Variable", Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 0.98;
-}
-.d2 .label {
-  font-stretch: 75%;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
-}
-.d2 .leader {
-  flex: 1;
-  border-bottom: 2px dotted #111;
-  transform: translateY(-0.35em);
-  margin: 0 0.6rem;
 }

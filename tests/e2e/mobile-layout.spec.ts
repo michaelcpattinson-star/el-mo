@@ -53,8 +53,12 @@ test("landing, confirm and results fit a small phone", async ({ page }) => {
   await page.route("**/api/check", (route) => route.fulfill({ json: { runId: RUN_ID, cached: false } }));
   await page.route(`**/api/check/${RUN_ID}`, (route) => route.fulfill({ json: finished }));
 
-  await page.goto("/");
-  await noSideways(page, "landing");
+  for (const path of ["/", "/local", "/brands", "/professional-services", "/start"]) {
+    await page.goto(path);
+    await noSideways(page, path);
+  }
+  await page.goto("/clinics");
+  await noSideways(page, "clinic landing");
   const cta = page.getByRole("button", { name: "Check my AI visibility" });
   expect((await cta.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 

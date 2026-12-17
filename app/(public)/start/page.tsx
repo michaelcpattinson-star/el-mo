@@ -15,13 +15,13 @@ export default function StartPage() {
   return (
     <section className="px-5 py-16 sm:px-8">
       <h1 className="text-[2.8rem] sm:text-[5.5rem]">
-        First up. <span className="text-[var(--orange)]">What are you?</span>
+        First up. <span className="text-[var(--orange-deep)]">What are you?</span>
       </h1>
       <p className="mt-6 max-w-2xl text-2xl font-bold leading-snug">
         The free check for every kind of business opens soon. Pick one and tell us who you are, and we&apos;ll run
         your first check by hand.
       </p>
-      <ul className="mt-12 grid gap-y-9">
+      <ul className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-y-9">
         {VERTICALS.map((v) => (
           <li key={v.slug}>
             <a
@@ -29,8 +29,8 @@ export default function StartPage() {
               className="bubble group flex items-center justify-between gap-4 p-8 transition-transform hover:-translate-y-1"
               style={{ background: v.color }}
             >
-              <span>
-                <span className="big block text-3xl sm:text-5xl">
+              <span className="min-w-0">
+                <span className="big block text-[1.7rem] sm:text-5xl">
                   {v.label}
                 </span>
                 <span className="mt-2 block text-lg font-semibold">{v.who.slice(0, 4).join(", ")} and more</span>
