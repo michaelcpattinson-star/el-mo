@@ -31,6 +31,8 @@ One JSON file per brand in `brands/` (see `brands/appointedd.json`, schema in `l
 | `competitors` | Same shape. Listed competitors are always shown in the report, even at 0%. |
 | `questionSets` | `id`, `label`, `questions`. `scored: false` reports a set without counting it (e.g. very broad questions). `kind: "brand_facts"` sets are shown as quotes for accuracy checks. |
 | `samples` | Times each question is asked on each engine. |
+| `engineSamples` | Optional per-engine override, e.g. `{ "grok": 1, "claude": 1 }`. |
+| `questionSets[].samples` | Optional cap for one set, e.g. 1 for brand-fact questions. |
 | `engines` | Which engines to ask (default: all with a key). |
 | `killTest` | `engines`, `targetShare` (0 to 1), optional `byMonth`. |
 
@@ -43,7 +45,7 @@ pnpm brand:study brands/appointedd.json             # live: asks every engine wi
 pnpm brand:study --report reports/<dir>/study.json  # rebuild the report from saved answers
 ```
 
-Options: `--samples N`, `--engines openai,gemini,perplexity`, `--max-pounds 30` (stops starting new calls
+Options: `--samples N`, `--engine-samples grok=1,claude=1`, `--engines openai,gemini,perplexity`, `--max-pounds 30` (stops starting new calls
 past this estimated spend), `--concurrency 4`, `--out DIR`.
 
 A live run needs in `.env.local`: `ANTHROPIC_API_KEY` (always, it reads the answers), and a key for each
@@ -54,12 +56,26 @@ with `ANTHROPIC_API_KEY`). Engines without a key are skipped with a warning. Che
 Output goes to `reports/<brand>-<date>/` (git-ignored): `study.json` (every answer, kept so later reports
 can be rebuilt or compared), `summary.json` and `report.html` (self-contained, prints cleanly).
 
+## What a run costs
+
+Each answer's cost is worked out from the usage the provider reports (tokens, cached tokens, web
+searches) with the price list in `lib/engines/pricing.ts`, checked 17 December 2026. Perplexity
+reports its own cost, which is used as is. A model missing from the price list falls back to the
+flat `*_COST_PENCE` estimate. The budget cap (`--max-pounds`) tracks measured spend, a live run
+prints cost per engine at the end, and `study.json` keeps `usage` and `costMeasured` per answer.
+
+Most of an answer's cost is the web pages the assistant reads while searching, billed as input.
+The defaults keep that down: ChatGPT reads `low` search context and makes at most 2 searches,
+Claude makes at most 2 searches, Claude is asked on Haiku and Grok on grok-4.3. xAI has no
+setting to limit Grok's searches, so Grok is still the dearest engine per answer: ask it less.
+
 ## Code
 
 | File | Role |
 | --- | --- |
 | `lib/brand/config.ts` | Config schema |
 | `lib/brand/match.ts` | Brand and competitor name matching |
+| `lib/engines/pricing.ts` | Price list and usage-to-pence |
 | `lib/brand/run.ts` | Asks every question x engine x repeat with a worker pool and budget cap |
 | `lib/brand/stats.ts` | Wilson interval and cluster bootstrap |
 | `lib/brand/summary.ts` | Turns a study into the numbers in the report |

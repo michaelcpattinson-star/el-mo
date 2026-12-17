@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { Usage } from "./pricing";
 import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, kindFromStatus, searchLocation } from "./types";
 
 /**
@@ -11,6 +12,8 @@ export function createClaudeAdapter(opts: {
   apiKey: string;
   model: string;
   costPence: number;
+  /** Most web searches per answer. Search results are billed as input, so each one adds cost. Default 2. */
+  maxSearches?: number;
   client?: Anthropic;
 }): EngineAdapter {
   const client = opts.client ?? new Anthropic({ apiKey: opts.apiKey, timeout: 90_000, maxRetries: 0 });
@@ -21,12 +24,13 @@ export function createClaudeAdapter(opts: {
         {
           type: "web_search_20260318",
           name: "web_search",
-          max_uses: 5,
+          max_uses: opts.maxSearches ?? 2,
           user_location: searchLocation(loc),
         },
       ];
       const messages: Anthropic.MessageParam[] = [{ role: "user", content: prompt }];
       let container: string | undefined;
+      const usage: Usage = { inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, searches: 0 };
       try {
         for (let i = 0; ; i++) {
           const res = await client.messages.create({
@@ -37,6 +41,7 @@ export function createClaudeAdapter(opts: {
             ...(container ? { container } : {}),
           });
           container = res.container?.id ?? container;
+          addClaudeUsage(usage, res.usage);
           if (res.stop_reason === "pause_turn" && i < MAX_RESUMES) {
             // A long web-search turn paused: send it back unchanged and the server carries on.
             messages.push({ role: "assistant", content: res.content });
@@ -46,7 +51,7 @@ export function createClaudeAdapter(opts: {
             throw new EngineError("claude", "timeout", "turn still paused after resumes");
           if (res.stop_reason === "refusal") throw new EngineError("claude", "refused", "model refused", false);
           const earlier = messages.slice(1).flatMap((m) => (Array.isArray(m.content) ? m.content : []));
-          return parseClaudeMessage(res, opts, earlier);
+          return { ...parseClaudeMessage(res, opts, earlier), usage };
         }
       } catch (err) {
         if (err instanceof EngineError) throw err;
@@ -98,4 +103,25 @@ export function parseClaudeMessage(
     ),
   );
   return { text, citations, searchQueries, model: msg.model ?? opts.model, costPence: opts.costPence };
+}
+
+/** Add one Messages API response's usage to a running total (a paused search turn takes several requests). */
+export function addClaudeUsage(
+  total: Usage,
+  u:
+    | {
+        input_tokens?: number | null;
+        output_tokens?: number | null;
+        cache_read_input_tokens?: number | null;
+        cache_creation_input_tokens?: number | null;
+        server_tool_use?: { web_search_requests?: number | null } | null;
+      }
+    | null
+    | undefined,
+) {
+  if (!u) return;
+  total.inputTokens += (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0);
+  total.cachedInputTokens = (total.cachedInputTokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+  total.outputTokens += u.output_tokens ?? 0;
+  total.searches += u.server_tool_use?.web_search_requests ?? 0;
 }

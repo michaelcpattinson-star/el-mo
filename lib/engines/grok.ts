@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { cleanCitations, type EngineAdapter, EngineError, engineFetch, responsesApiQueries } from "./types";
+import { cleanCitations, type EngineAdapter, EngineError, engineFetch, responsesApiQueries, responsesApiUsage } from "./types";
 
 /** xAI's Responses API with its web_search tool. Same response shape as OpenAI's, plus a top-level citations list. */
 const ResponseSchema = z.object({
@@ -63,5 +63,6 @@ export function parseGrokResponse(json: unknown, opts: { model: string; costPenc
     searchQueries: responsesApiQueries(parsed.data.output),
     model: parsed.data.model ?? opts.model,
     costPence: opts.costPence,
+    usage: responsesApiUsage(json, parsed.data.output),
   };
 }

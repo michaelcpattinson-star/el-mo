@@ -1,9 +1,20 @@
 import { z } from "zod";
-import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, engineFetch } from "./types";
+import { cleanCitations, cleanQueries, type EngineAdapter, type EngineAnswer, EngineError, engineFetch } from "./types";
 
 /** Gemini generateContent with Grounding with Google Search. The town is named in the prompt itself. */
+const Count = z.number().int().nonnegative().optional();
+
 const ResponseSchema = z.object({
   modelVersion: z.string().optional(),
+  usageMetadata: z
+    .object({
+      promptTokenCount: Count,
+      cachedContentTokenCount: Count,
+      candidatesTokenCount: Count,
+      thoughtsTokenCount: Count,
+      toolUsePromptTokenCount: Count,
+    })
+    .optional(),
   promptFeedback: z.object({ blockReason: z.string().optional() }).optional(),
   candidates: z
     .array(
@@ -65,5 +76,24 @@ export function parseGeminiResponse(json: unknown, opts: { model: string; costPe
     searchQueries: cleanQueries(candidate.groundingMetadata?.webSearchQueries ?? []),
     model: parsed.data.modelVersion ?? opts.model,
     costPence: opts.costPence,
+    usage: geminiUsage(parsed.data.usageMetadata, candidate.groundingMetadata?.webSearchQueries?.length ?? 0),
+  };
+}
+
+/**
+ * Gemini bills the prompt, the search results it read (toolUsePromptTokenCount) and output plus
+ * thinking. Grounding is billed per search query it ran.
+ */
+function geminiUsage(
+  u: z.infer<typeof ResponseSchema>["usageMetadata"],
+  searches: number,
+): EngineAnswer["usage"] {
+  if (!u || u.promptTokenCount === undefined) return undefined;
+  const cached = u.cachedContentTokenCount ?? 0;
+  return {
+    inputTokens: u.promptTokenCount - cached + (u.toolUsePromptTokenCount ?? 0),
+    cachedInputTokens: cached,
+    outputTokens: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0),
+    searches,
   };
 }

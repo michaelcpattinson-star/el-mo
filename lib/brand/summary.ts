@@ -36,7 +36,18 @@ export interface BrandSummary {
   dates: { started: string; finished: string };
   engines: EngineId[];
   samples: number;
-  totals: { tasks: number; ok: number; error: number; refused: number; skipped: number; costPence: number };
+  /** Times each question was asked per engine, where it differs from `samples`. Old studies lack it. */
+  samplesByEngine?: Partial<Record<EngineId, number>>;
+  totals: {
+    tasks: number;
+    ok: number;
+    error: number;
+    refused: number;
+    skipped: number;
+    costPence: number;
+    /** Answers whose cost was measured from the provider's usage figures rather than estimated. */
+    costMeasured?: number;
+  };
   errorsByEngine: Partial<Record<EngineId, number>>;
   /** Scored sets, all engines. */
   headline: ShareRow;
@@ -231,6 +242,7 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
     dates: { started: study.startedAt, finished: study.finishedAt },
     engines,
     samples: config.samples,
+    samplesByEngine: Object.fromEntries(engines.map((e) => [e, config.engineSamples?.[e] ?? config.samples])),
     totals: {
       tasks: all.length + study.skipped,
       ok: ok.length,
@@ -238,6 +250,7 @@ export function summariseStudy(study: BrandStudy): BrandSummary {
       refused: all.filter((a) => a.status === "refused").length,
       skipped: study.skipped,
       costPence: round(all.reduce((s, a) => s + a.costPence, 0)),
+      costMeasured: all.filter((a) => a.costMeasured).length,
     },
     errorsByEngine,
     headline: share(scored, 1),

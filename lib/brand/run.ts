@@ -1,7 +1,8 @@
 import type { Extractor } from "@/lib/analysis/extract";
 import { type Citation, type EngineAdapter, type EngineId } from "@/lib/engines/types";
 import { askWithRetry } from "@/lib/runs/execute";
-import type { BrandConfig } from "./config";
+import type { Usage } from "@/lib/engines/pricing";
+import { type BrandConfig, samplesFor } from "./config";
 import { classify } from "./match";
 
 export interface BrandMention {
@@ -29,6 +30,10 @@ export interface BrandAnswer {
   /** Position of the brand among the companies named, or null if not named. */
   targetPosition: number | null;
   costPence: number;
+  /** Tokens and searches billed for the answer, when the engine reported them. */
+  usage?: Usage;
+  /** True when costPence was measured from usage rather than estimated. */
+  costMeasured?: boolean;
 }
 
 export interface BrandStudy {
@@ -52,13 +57,19 @@ export interface BrandTask {
   sample: number;
 }
 
-/** Every question x engine x repeat. Repeats are spread out so they don't hit an engine back to back. */
+/**
+ * Every question x engine x repeat, with fewer repeats where the config says (per engine or per set).
+ * Repeats are spread out so they don't hit an engine back to back.
+ */
 export function brandTasks(config: BrandConfig, engines: EngineId[]): BrandTask[] {
   const tasks: BrandTask[] = [];
-  for (let sample = 1; sample <= config.samples; sample++) {
+  const most = Math.max(config.samples, ...Object.values(config.engineSamples ?? {}));
+  for (let sample = 1; sample <= most; sample++) {
     for (const set of config.questionSets) {
       set.questions.forEach((question, questionIndex) => {
-        for (const engine of engines) tasks.push({ setId: set.id, questionIndex, question, engine, sample });
+        for (const engine of engines) {
+          if (sample <= samplesFor(config, set, engine)) tasks.push({ setId: set.id, questionIndex, question, engine, sample });
+        }
       });
     }
   }
@@ -100,6 +111,8 @@ export async function askBrandTask(task: BrandTask, config: BrandConfig, deps: B
     citations: a.citations,
     searchQueries: a.searchQueries ?? [],
     costPence: a.costPence + (deps.extractCostPence ?? 0),
+    ...(a.usage ? { usage: a.usage } : {}),
+    ...(a.costMeasured !== undefined ? { costMeasured: a.costMeasured } : {}),
   };
   try {
     const named = await deps.extractor.extract(a.text, a.citations);
@@ -122,8 +135,9 @@ export async function askBrandTask(task: BrandTask, config: BrandConfig, deps: B
 }
 
 /**
- * Run a whole brand study with a small worker pool. Stops starting new calls once the estimated
- * spend would pass the budget; anything not run is counted in `skipped`.
+ * Run a whole brand study with a small worker pool. Stops starting new calls once spend so far
+ * (measured where engines report usage) plus the next call's estimate would pass the budget;
+ * anything not run is counted in `skipped`.
  */
 export async function runBrandStudy(config: BrandConfig, engines: EngineId[], deps: BrandRunDeps): Promise<BrandStudy> {
   const now = deps.now ?? (() => new Date());
@@ -146,6 +160,8 @@ export async function runBrandStudy(config: BrandConfig, engines: EngineId[], de
       }
       committed += est;
       const a = await askBrandTask(t, config, deps);
+      // Swap the estimate for what the call really cost, so the cap tracks real spend.
+      committed += a.costPence - est;
       answers[i] = a;
       done++;
       deps.onProgress?.(done, tasks.length, a);

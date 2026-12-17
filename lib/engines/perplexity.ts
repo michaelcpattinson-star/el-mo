@@ -7,6 +7,13 @@ import { cleanCitations, cleanQueries, type EngineAdapter, EngineError, engineFe
  */
 const ResponseSchema = z.object({
   model: z.string().optional(),
+  usage: z
+    .object({
+      input_tokens: z.number().optional(),
+      output_tokens: z.number().optional(),
+      cost: z.object({ total_cost: z.number().optional() }).optional(),
+    })
+    .optional(),
   output: z.array(
     z.object({
       type: z.string(),
@@ -55,5 +62,15 @@ export function parsePerplexityResponse(json: unknown, opts: { costPence: number
     searchQueries,
     model: parsed.data.model ?? "perplexity-agent-fast",
     costPence: opts.costPence,
+    // Perplexity reports its own cost estimate (US dollars); that is what we price from.
+    usage:
+      parsed.data.usage?.cost?.total_cost !== undefined
+        ? {
+            inputTokens: parsed.data.usage.input_tokens ?? 0,
+            outputTokens: parsed.data.usage.output_tokens ?? 0,
+            searches: parsed.data.output.filter((o) => o.type === "search_results").length,
+            reportedUsd: parsed.data.usage.cost.total_cost,
+          }
+        : undefined,
   };
 }

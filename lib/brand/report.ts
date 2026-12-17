@@ -164,12 +164,35 @@ ${facts ? `<h2>How the assistants describe ${esc(s.brand)}</h2><p class="muted s
 
 <h2>How this was measured</h2>
 <ul class="small">
-<li>Each question was asked ${s.samples} times on each assistant through its developer API with web search switched on, located in the UK. ${s.totals.ok} usable answers out of ${s.totals.tasks} asked${s.totals.error ? `; ${s.totals.error} failed (${esc(errs)})` : ""}${s.totals.refused ? `; ${s.totals.refused} refused` : ""}${s.totals.skipped ? `; ${s.totals.skipped} not asked because the budget ran out` : ""}. Failed answers are left out, never counted as "not named".</li>
+<li>${askedTimes(s)} through its developer API with web search switched on, located in the UK. ${s.totals.ok} usable answers out of ${s.totals.tasks} asked${s.totals.error ? `; ${s.totals.error} failed (${esc(errs)})` : ""}${s.totals.refused ? `; ${s.totals.refused} refused` : ""}${s.totals.skipped ? `; ${s.totals.skipped} not asked because the budget ran out` : ""}. Failed answers are left out, never counted as "not named".</li>
 <li>AI answers change from one ask to the next, so the measure is <b>share of answers</b>: the percentage of answers that name the company. The likely range is a 95% interval worked out by resampling questions, so it allows for some questions being easier than others.</li>
 <li>Companies were picked out of each answer by a separate AI reader and matched to names and websites on our list.</li>
 <li>Developer APIs are a good guide to trends but do not exactly match what people see in the consumer apps, which also use account history and location.</li>
-<li>Asked between ${esc(when(s.dates.started))} and ${esc(when(s.dates.finished))} (UK time). Estimated API cost £${(s.totals.costPence / 100).toFixed(2)}.</li>
+<li>Asked between ${esc(when(s.dates.started))} and ${esc(when(s.dates.finished))} (UK time). ${costLine(s)}</li>
 </ul>
 </main></body></html>
 `;
+}
+
+function times(n: number) {
+  return n === 1 ? "once" : n === 2 ? "twice" : `${n} times`;
+}
+
+/** "Each question was asked 3 times on each assistant", or per assistant when that differs. */
+function askedTimes(s: BrandSummary): string {
+  const per = s.samplesByEngine ?? {};
+  const counts = s.engines.map((e) => per[e] ?? s.samples);
+  if (counts.every((n) => n === counts[0])) return `Each question was asked ${times(counts[0])} on each assistant`;
+  const parts = s.engines.map((e, i) => `${times(counts[i])} on ${engineLabel(e)}`);
+  return `Each question was asked ${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+function costLine(s: BrandSummary): string {
+  const pounds = `£${(s.totals.costPence / 100).toFixed(2)}`;
+  const answered = s.totals.tasks - s.totals.skipped;
+  const measured = s.totals.costMeasured ?? 0;
+  if (measured && measured >= answered - s.totals.error - s.totals.refused)
+    return `API cost ${pounds}, worked out from the usage each provider reported.`;
+  if (measured) return `API cost about ${pounds} (measured for ${measured} answers, estimated for the rest).`;
+  return `Estimated API cost ${pounds}.`;
 }

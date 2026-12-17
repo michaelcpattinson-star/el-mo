@@ -5,6 +5,7 @@ import {
   EngineError,
   engineFetch,
   responsesApiQueries,
+  responsesApiUsage,
   searchLocation,
 } from "./types";
 
@@ -31,7 +32,20 @@ const ResponseSchema = z.object({
   ),
 });
 
-export function createOpenAIAdapter(opts: { apiKey: string; model: string; costPence: number }): EngineAdapter {
+export interface OpenAIOptions {
+  apiKey: string;
+  model: string;
+  costPence: number;
+  /**
+   * How much of the search results the model reads. Pages read are billed as input tokens and are
+   * most of the cost, so "low" is far cheaper. Default "low".
+   */
+  searchContextSize?: "low" | "medium" | "high";
+  /** Most web searches per answer (OpenAI's max_tool_calls). Default 2. */
+  maxSearches?: number;
+}
+
+export function createOpenAIAdapter(opts: OpenAIOptions): EngineAdapter {
   return {
     id: "openai",
     async ask(prompt, loc) {
@@ -44,8 +58,10 @@ export function createOpenAIAdapter(opts: { apiKey: string; model: string; costP
             {
               type: "web_search",
               user_location: searchLocation(loc),
+              search_context_size: opts.searchContextSize ?? "low",
             },
           ],
+          max_tool_calls: opts.maxSearches ?? 2,
           input: prompt,
         }),
       });
@@ -78,5 +94,6 @@ export function parseOpenAIResponse(json: unknown, opts: { model: string; costPe
     searchQueries: responsesApiQueries(parsed.data.output),
     model: parsed.data.model ?? opts.model,
     costPence: opts.costPence,
+    usage: responsesApiUsage(json, parsed.data.output),
   };
 }
