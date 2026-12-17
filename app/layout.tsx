@@ -4,8 +4,8 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Does ChatGPT recommend your clinic? | AskedFor", template: "%s | AskedFor" },
-  description: "Free AI visibility check for UK dental and aesthetics clinics.",
+  title: { default: "AskedFor | Is your business the answer when people ask AI?", template: "%s | AskedFor" },
+  description: "Find out whether ChatGPT and the other AI assistants name your business when people ask.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

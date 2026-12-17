@@ -48,7 +48,7 @@ test("prospect runs a free check and sees competitors named instead of them", as
   let polls = 0;
   await page.route(`**/api/check/${RUN_ID}`, (route) => route.fulfill({ json: polls++ < 1 ? running : finished }));
 
-  await page.goto("/");
+  await page.goto("/clinics");
   await page.getByLabel("Business name").fill("Smile Dental");
   await page.getByLabel("Town or postcode").fill("Harrogate");
   await page.getByRole("button", { name: "Check my AI visibility" }).click();
@@ -72,7 +72,7 @@ test("manual entry works when the business isn't on Google, and errors are shown
   await page.route("**/api/check", (route) =>
     route.fulfill({ status: 429, json: { error: "You've run the maximum number of free checks today. Please try again tomorrow.", code: "rate_limited" } }),
   );
-  await page.goto("/");
+  await page.goto("/clinics");
   await page.getByLabel("Business name").fill("New Clinic");
   await page.getByLabel("Town or postcode").fill("Ripon");
   await page.getByRole("button", { name: "Check my AI visibility" }).click();

@@ -69,3 +69,73 @@ h3 {
 a {
   text-underline-offset: 0.18em;
 }
+
+/*
+ * Public site, round 6: AskedFor's own loud look. Signal orange, ink and white in big blocks of
+ * colour, with sky blue for "you". Unbounded (wide, heavy) for display in sentence case, Figtree
+ * for reading. The signature is the speech bubble: questions are bubbles, buttons are bubbles.
+ * Scoped to .site so the client app and admin keep their own tokens.
+ */
+.site {
+  --background: #ffffff;
+  --foreground: #12131a;
+  --muted: #f2f1ee;
+  --muted-foreground: #5b5d66;
+  --border: #12131a;
+  --primary: #ff5a1f;
+  --primary-foreground: #12131a;
+  --accent: #c2410c;
+  --accent-soft: #fff4ee;
+  --orange: #ff7a45;
+  /* Orange for big text on light backgrounds: passes 3:1 on white and peach. */
+  --orange-deep: #de4a12;
+  --peach: #ffeee3;
+  --sky-soft: #e4f3ff;
+  --butter: #fff2c2;
+  --ink: #12131a;
+  --sky: #a8dcff;
+  font-family: "Figtree Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.site h1,
+.site h2,
+.site h3,
+.site .big {
+  font-family: "Unbounded Variable", "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+}
+
+.site .label {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.site ::selection {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+/* Speech bubble with a tail at the bottom left. The tail takes the bubble's own background. */
+.site .bubble {
+  position: relative;
+  border-radius: 1.75rem;
+}
+.site .bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -15px;
+  left: 1.6rem;
+  width: 26px;
+  height: 18px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.site .bubble-right::after {
+  left: auto;
+  right: 1.6rem;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}

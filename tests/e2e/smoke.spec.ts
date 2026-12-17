@@ -2,10 +2,15 @@ import { expect, test } from "@playwright/test";
 
 test("landing page shows the core question", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Does ChatGPT recommend your clinic?");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ask AI who's best. Is it you?");
+  await expect(page.getByRole("banner").getByRole("link", { name: "AskedFor home" })).toBeVisible();
+  await expect(page).toHaveTitle("AskedFor | Is your business the answer when people ask AI?");
+  for (const path of ["/local", "/brands", "/professional-services"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+  await page.goto("/clinics");
   await expect(page.getByRole("button", { name: "Check my AI visibility" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "AskedFor" })).toBeVisible();
-  await expect(page).toHaveTitle("Does ChatGPT recommend your clinic? | AskedFor");
 });
 
 for (const area of ["/app", "/app/fixes", "/admin", "/admin/clients"]) {
@@ -26,7 +31,7 @@ test("unknown pages show a friendly not-found page", async ({ page }) => {
   const res = await page.goto("/no-such-page");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Check your clinic/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Get your free check/ })).toBeVisible();
 });
 
 test("privacy notice and terms are linked from every public page", async ({ page }) => {
