@@ -60,6 +60,8 @@ export function GeneralCheckForm({
   const [engine, setEngine] = useState<FreeEngine>("gemini");
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Set when a spending cap stopped the check, so the note can link to the email. */
+  const [capEmail, setCapEmail] = useState<string | null>(null);
 
   const local = kind === "local";
   const where = local ? town.trim() || "your town" : MARKETS[market];
@@ -81,7 +83,10 @@ export function GeneralCheckForm({
       }),
     });
     const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error ?? "Something went wrong. Please try again.");
+    if (!res.ok) {
+      setCapEmail(json.contactEmail ?? null);
+      throw new Error(json.error ?? "Something went wrong. Please try again.");
+    }
     return json as Draft;
   }
 
@@ -182,7 +187,10 @@ export function GeneralCheckForm({
         }),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
+      if (!res.ok) {
+        setCapEmail(json.contactEmail ?? null);
+        throw new Error(json.error ?? "Something went wrong.");
+      }
       router.push(`/results/${json.runId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -382,7 +390,17 @@ export function GeneralCheckForm({
 
       {error && (
         <p role="alert" className="mt-6 max-w-3xl rounded-2xl border-[3px] border-[var(--danger)] bg-white p-4 text-lg font-semibold text-[var(--danger)]">
-          {error}
+          {capEmail && error.includes(capEmail) ? (
+            <>
+              {error.slice(0, error.indexOf(capEmail))}
+              <a href={`mailto:${capEmail}`} className="underline decoration-2 underline-offset-4">
+                {capEmail}
+              </a>
+              {error.slice(error.indexOf(capEmail) + capEmail.length)}
+            </>
+          ) : (
+            error
+          )}
         </p>
       )}
     </div>

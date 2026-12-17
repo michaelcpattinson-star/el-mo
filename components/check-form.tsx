@@ -35,6 +35,8 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
   const [website, setWebsite] = useState("");
   const [serviceType, setServiceType] = useState<(typeof SERVICE_OPTIONS)[number]["value"]>("dental");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
+  /** Michael's note when a lookup cap was hit. The visitor can still run the check. */
+  const [cap, setCap] = useState<{ error: string; contactEmail: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -51,6 +53,7 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
       setCandidates(json.candidates ?? []);
+      setCap(json.cap ?? null);
       setStep("confirm");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -133,7 +136,13 @@ export function CheckForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
       {step !== "form" && (
         <div className="space-y-3">
           <h3 className="text-lg">Is this you?</h3>
-          {candidates.length === 0 && <p className="text-sm text-muted-foreground">We couldn&apos;t find you on Google. You can still run the check.</p>}
+          {cap ? (
+            <p className="text-sm text-muted-foreground" data-testid="cap">
+              {cap.error} You can still run the check with the details you typed.
+            </p>
+          ) : (
+            candidates.length === 0 && <p className="text-sm text-muted-foreground">We couldn&apos;t find you on Google. You can still run the check.</p>
+          )}
           <ul className="space-y-2">
             {candidates.map((c) => (
               <li key={c.placeId}>

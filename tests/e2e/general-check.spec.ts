@@ -105,7 +105,10 @@ test("brands skip the first question from their page and pick a country", async 
   let draftBody: Record<string, unknown> | null = null;
   await page.route("**/api/check/draft", async (route) => {
     draftBody = route.request().postDataJSON();
-    await route.fulfill({ status: 429, json: { error: "You've drafted a lot of checks today. Please try again tomorrow." } });
+    await route.fulfill({
+      status: 429,
+      json: { error: "I've set a cap on this. If you're keen, email me at hello@example.com.", contactEmail: "hello@example.com", code: "capped" },
+    });
   });
   await page.goto("/start?for=brands");
   await expect(page.getByRole("heading", { name: "Who are you?" })).toBeVisible();
@@ -113,6 +116,7 @@ test("brands skip the first question from their page and pick a country", async 
   await expect(page.getByLabel("Where are your customers?")).toHaveValue("WW");
   await page.getByLabel("Where are your customers?").selectOption("US");
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.locator("main [role=alert]")).toHaveText(/drafted a lot of checks/);
+  await expect(page.locator("main [role=alert]")).toHaveText("I've set a cap on this. If you're keen, email me at hello@example.com.");
+  await expect(page.locator("main [role=alert]").getByRole("link", { name: "hello@example.com" })).toHaveAttribute("href", "mailto:hello@example.com");
   expect(draftBody).toMatchObject({ kind: "brands", market: "US", town: null, website: null });
 });

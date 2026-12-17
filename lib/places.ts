@@ -66,6 +66,14 @@ export function parsePlaces(json: unknown, fallbackTown: string): PlaceCandidate
   });
 }
 
+/** Google's daily quota for business search is used up (it resets at midnight Pacific, 8am UK). */
+export class PlacesQuotaError extends Error {
+  constructor() {
+    super("Places daily quota reached");
+    this.name = "PlacesQuotaError";
+  }
+}
+
 /** Google Places API (New) Text Search, restricted to the UK. */
 export async function searchPlaces(apiKey: string, name: string, town: string): Promise<PlaceCandidate[]> {
   const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -74,6 +82,7 @@ export async function searchPlaces(apiKey: string, name: string, town: string): 
     body: JSON.stringify({ textQuery: `${name}, ${town}`, regionCode: "GB", maxResultCount: 5 }),
     signal: AbortSignal.timeout(10_000),
   });
+  if (res.status === 429) throw new PlacesQuotaError();
   if (!res.ok) throw new Error(`Places search failed: HTTP ${res.status}`);
   return parsePlaces(await res.json(), town);
 }

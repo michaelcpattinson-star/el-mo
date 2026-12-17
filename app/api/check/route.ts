@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { StartCheckInput, startFreeCheck } from "@/lib/checks/start";
 import { clientIp, hashIp } from "@/lib/request";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { capMessage } from "@/lib/checks/cap";
 import { inngest } from "@/inngest/client";
 import { track } from "@/lib/analytics-server";
 import { RUN_REQUESTED } from "@/inngest/run-execute";
@@ -36,7 +37,9 @@ export async function POST(request: Request) {
       // One alert per day: Inngest drops events whose id it has already seen.
       await inngest.send({ id: `budget-${day}`, name: BUDGET_HIT, data: { day } }).catch((err) => console.error("budget alert failed", err));
     }
-    return Response.json({ error: result.message, code: result.code }, { status: STATUS[result.code] });
+    // Hitting a spending cap gets Michael's own note, not an error.
+    const body = result.code === "bot_check_failed" ? { error: result.message } : capMessage();
+    return Response.json({ ...body, code: result.code }, { status: STATUS[result.code] });
   }
   await track("check_started", result.runId, { cached: result.cached });
   return Response.json({ runId: result.runId, cached: result.cached });
