@@ -23,8 +23,11 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 {v.label}
               </Link>
             ))}
+            <Link href="/agencies" className="hidden hover:underline xl:inline">
+              Agencies
+            </Link>
             <Link href="/#pricing" className="hidden hover:underline md:inline">
-              Prices
+              Prices and plans
             </Link>
             <Link href="/login" className="hidden hover:underline sm:inline">
               Log in
@@ -69,6 +72,9 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                 {v.label}
               </Link>
             ))}
+            <Link href="/agencies" className="hover:text-white">
+              Marketing agencies
+            </Link>
             <Link href="/clinics" className="hover:text-white">
               Dental and aesthetics clinics
             </Link>

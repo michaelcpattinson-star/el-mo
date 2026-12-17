@@ -5,7 +5,7 @@ test("landing page shows the core question", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ask AI who's best. Is it you?");
   await expect(page.getByRole("banner").getByRole("link", { name: "AskedFor home" })).toBeVisible();
   await expect(page).toHaveTitle("AskedFor | Is your business the answer when people ask AI?");
-  for (const path of ["/local", "/brands", "/professional-services"]) {
+  for (const path of ["/local", "/brands", "/professional-services", "/agencies"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }

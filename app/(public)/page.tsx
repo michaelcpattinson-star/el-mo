@@ -3,6 +3,7 @@ import { BubbleWall } from "@/components/site/bubbles";
 import { PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { Lineup } from "@/components/site/lineup";
 import { Pricing } from "@/components/site/pricing";
+import { Stale } from "@/components/site/stale";
 import { VERTICALS, vertical } from "@/lib/site/verticals";
 
 export const metadata = {
@@ -48,11 +49,12 @@ export default function HomePage() {
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.85rem]">
             People don&apos;t scroll through Google any more. They ask ChatGPT, and it names two or three places. We
-            find out if yours is one of them, and how to get on the list if it isn&apos;t.
+            find out if yours is one of them. Then you make the changes yourself, or we do them for you and keep
+            checking every month.
           </p>
           <div className="flex flex-wrap items-center gap-5 lg:justify-end">
             <PrimaryCta />
-            <SecondaryCta href="#how">How it works</SecondaryCta>
+            <SecondaryCta href="#pricing">The two ways to use it</SecondaryCta>
           </div>
         </div>
         <div className="mt-20">
@@ -84,6 +86,18 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        <Link
+          href="/agencies"
+          className="bubble bubble-right mt-12 flex flex-col gap-3 bg-[var(--ink)] p-8 text-white transition-transform hover:-translate-y-1 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span>
+            <span className="big block text-2xl sm:text-4xl">Run a marketing agency?</span>
+            <span className="mt-2 block text-lg text-white/80 sm:text-xl">
+              Your clients will start asking about AI search. Here&apos;s how we can work together.
+            </span>
+          </span>
+          <span className="label shrink-0 text-lg text-[var(--orange)] underline decoration-2 underline-offset-4">For agencies</span>
+        </Link>
         <p className="mt-8 text-lg text-[var(--muted-foreground)]">
           Dental or aesthetics clinic? Yours has its own{" "}
           <Link href="/clinics" className="font-bold text-[var(--ink)] underline">
@@ -110,15 +124,17 @@ export default function HomePage() {
 
       <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 bg-[var(--ink)] px-5 py-20 text-white sm:px-8">
         <h2 id="pricing-heading" className="text-4xl sm:text-7xl">
-          Start free. <span className="text-[var(--orange)]">Pay as you go.</span>
+          Two ways to use it. <span className="text-[var(--orange)]">Both start free.</span>
         </h2>
         <p className="mt-6 max-w-2xl text-xl text-white/75">
-          Each step stands on its own. Loads of people stop at the free one, and that&apos;s fine.
+          Everyone starts with the free check. After that, do the work yourself with our reports, or hand it to us.
         </p>
         <div className="mt-14">
           <Pricing />
         </div>
       </section>
+
+      <Stale />
 
       <section className="px-5 py-24 sm:px-8">
         <p className="big max-w-6xl text-3xl sm:text-6xl">
@@ -127,6 +143,9 @@ export default function HomePage() {
         </p>
         <p className="mt-8 max-w-2xl text-xl leading-snug text-[var(--muted-foreground)]">
           What we can do is show you where you stand, and check every month whether the changes worked.
+        </p>
+        <p className="mt-6 max-w-2xl text-xl leading-snug text-[var(--muted-foreground)]">
+          AskedFor is a small UK business. Email us and a real person reads it and writes back.
         </p>
       </section>
     </>
