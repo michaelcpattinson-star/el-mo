@@ -1,6 +1,6 @@
 import type { MentionRow } from "@/lib/analysis/analyse";
 import type { ScoreSummary } from "@/lib/analysis/score";
-import type { Citation, EngineId } from "@/lib/engines/types";
+import type { AskLocation, Citation, EngineId } from "@/lib/engines/types";
 import type { RunOutcome, RunPrompt } from "./execute";
 
 export type RunType = "free_check" | "baseline" | "weekly";
@@ -10,6 +10,12 @@ export interface LoadedRun {
   business: { id: string; name: string; town: string; website: string | null; vertical: string };
   /** Already rendered for the business's town. */
   prompts: RunPrompt[];
+  /** Engines to ask. Undefined = every active engine. */
+  engines?: EngineId[];
+  /** Where the questions are asked from. Local checks ask from the town, national ones from a country. */
+  location: AskLocation;
+  /** Local businesses or national brands and firms: decides how answers are read. */
+  answerKind: "local" | "brand";
 }
 
 export interface SaveAnswerInput {

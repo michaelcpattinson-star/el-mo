@@ -19,7 +19,7 @@ export function VerticalPage({ v }: { v: Vertical }) {
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end">
           <p className="max-w-3xl text-2xl font-semibold leading-snug sm:text-[1.75rem]">{v.lede}</p>
           <div className="flex flex-wrap items-center gap-5 lg:justify-end">
-            <PrimaryCta />
+            <PrimaryCta href={`/start?for=${v.slug}`} />
             <SecondaryCta href="#questions">The questions</SecondaryCta>
           </div>
         </div>
