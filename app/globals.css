@@ -71,25 +71,23 @@ a {
 }
 
 /*
- * Public site (2026-12 redesign). Scoped to .site so the client app and admin keep their tokens.
- * Bone paper, deep racing green, an acid highlighter for "this is you", and a coral for warnings.
- * Bricolage Grotesque for display, Instrument Sans for reading.
+ * Public site, design round 3 ("the paper"): white paper, black rules, newspaper serif headlines
+ * (Newsreader), Archivo for reading, and one ultramarine for "you". Square corners throughout.
+ * Scoped to .site so the client app and admin keep their own tokens.
  */
 .site {
-  --background: #f6f5f0;
-  --foreground: #101411;
-  --muted: #ecebe4;
-  --muted-foreground: #565b55;
-  --border: #d9d8cf;
-  --primary: #0e3b2e;
-  --primary-foreground: #f6f5f0;
-  --accent: #0e3b2e;
-  --accent-soft: #e6f5a8;
-  --highlight: #d7f75b;
-  --coral: #ff5a36;
-  --ink-green: #0e3b2e;
-  --font-display: "Bricolage Grotesque Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  font-family: "Instrument Sans Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --background: #ffffff;
+  --foreground: #111111;
+  --muted: #f3f3f1;
+  --muted-foreground: #555555;
+  --border: #d4d4d0;
+  --primary: #1d35c9;
+  --primary-foreground: #ffffff;
+  --accent: #1d35c9;
+  --accent-soft: #e8ebfb;
+  --ink: #1d35c9;
+  --radius: 0;
+  font-family: "Archivo Variable", var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
 }
@@ -97,54 +95,71 @@ a {
 .site h1,
 .site h2,
 .site h3,
-.site .font-display {
-  font-family: var(--font-display);
+.site .serif {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.site .label {
+  font-stretch: 75%;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  font-variation-settings: "opsz" 96, "wdth" 85;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  line-height: 1.2;
 }
 
-.site h1 {
-  font-weight: 800;
-  letter-spacing: -0.04em;
-}
-
-/* Highlighter pen behind a word: slightly uneven, like it was done by hand. */
-.site .marker {
-  background:
-    linear-gradient(104deg, transparent 0.6%, var(--highlight) 2.4%, var(--highlight) 96%, transparent 99%) 0 62% / 100% 62%
-    no-repeat;
-  padding: 0 0.12em;
-  margin: 0 -0.04em;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-/* Paper grain, very faint, so flat colour doesn't look rendered. */
-.site .grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.site .leader {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted currentColor;
+  transform: translateY(-0.35em);
+  margin: 0 0.6rem;
+  opacity: 0.6;
 }
 
 .site ::selection {
-  background: var(--highlight);
+  background: var(--accent-soft);
 }
 
-@keyframes draw-on {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+/* Design round 1, "Poster": white, ultramarine, black. Archivo at its narrowest for headlines. */
+.d1 {
+  font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  background: #fff;
+  color: #0a0a0a;
+}
+.d1 .cond {
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.86;
 }
 
-.site .draw-on {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+/* Design round 2, "Paper of record": newspaper serif headlines, ruled tables, one ink blue. */
+.d2 {
+  font-family: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  background: #fff;
+  color: #111;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .site .draw-on {
-    animation: draw-on 0.9s cubic-bezier(0.6, 0, 0.3, 1) 0.5s both;
-  }
+.d2 .serif {
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+}
+.d2 .label {
+  font-stretch: 75%;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+.d2 .leader {
+  flex: 1;
+  border-bottom: 2px dotted #111;
+  transform: translateY(-0.35em);
+  margin: 0 0.6rem;
 }

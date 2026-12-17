@@ -20,7 +20,6 @@ export interface Vertical {
     names: { name: string; note: string; you?: boolean }[];
   };
   looksAt: [string, string][];
-  tone: string;
 }
 
 export const VERTICALS: Vertical[] = [
@@ -59,7 +58,6 @@ export const VERTICALS: Vertical[] = [
       ["The sites AI reads", "Local directories, Checkatrade, Tripadvisor, the parish magazine site."],
       ["Your website", "Whether it says plainly what you do, where, and for whom."],
     ],
-    tone: "bg-[var(--highlight)]",
   },
   {
     slug: "brands",
@@ -97,7 +95,6 @@ export const VERTICALS: Vertical[] = [
       ["Press and mentions", "Who writes about your category, and whether you're in it."],
       ["Share of answers", "How often you're named, by country, assistant and question, month on month."],
     ],
-    tone: "bg-[#ffd4c4]",
   },
   {
     slug: "professional-services",
@@ -134,7 +131,6 @@ export const VERTICALS: Vertical[] = [
       ["Directories and rankings", "Legal 500, Clutch, industry bodies and award lists."],
       ["People", "Your partners' and experts' profiles, which AI often names directly."],
     ],
-    tone: "bg-[#c9e3ff]",
   },
 ];
 

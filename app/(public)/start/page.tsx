@@ -14,14 +14,14 @@ export default function StartPage() {
   const hasEmail = !email.startsWith("[");
   return (
     <section className="mx-auto max-w-4xl px-5 py-20">
-      <h1 className="text-[2.9rem] leading-[0.92] sm:text-[4.2rem]">
-        First, <span className="marker">what kind of business</span> are you?
+      <h1 className="text-[3rem] sm:text-7xl">
+        First, <em className="italic">what kind of business</em> are you?
       </h1>
       <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
         The free check for every kind of business opens soon. Tell us who you are and we&apos;ll run your first one
         by hand, free.
       </p>
-      <ul className="mt-12 grid gap-4">
+      <ul className="mt-12 border-t-4 border-black">
         {VERTICALS.map((v) => (
           <li key={v.slug}>
             <a
@@ -30,13 +30,13 @@ export default function StartPage() {
                   ? `mailto:${email}?subject=${encodeURIComponent(`Free check: ${v.label}`)}`
                   : `/${v.slug}`
               }
-              className={`flex items-center justify-between gap-4 rounded-[1.4rem] border-2 border-foreground p-6 shadow-[0_5px_0_var(--foreground)] transition-transform hover:-translate-y-1 ${v.tone}`}
+              className="group flex items-center justify-between gap-4 border-b border-black py-6"
             >
               <span>
-                <span className="font-display block text-3xl">{v.label}</span>
-                <span className="mt-1 block">{v.who.slice(0, 4).join(", ")}…</span>
+                <span className="serif block text-4xl group-hover:underline">{v.label}</span>
+                <span className="mt-1 block text-[var(--muted-foreground)]">{v.who.slice(0, 4).join(", ")}…</span>
               </span>
-              <span aria-hidden className="font-display text-3xl">→</span>
+              <span aria-hidden className="serif text-4xl text-[var(--ink)]">→</span>
             </a>
           </li>
         ))}
