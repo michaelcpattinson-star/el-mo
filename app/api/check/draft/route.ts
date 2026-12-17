@@ -1,4 +1,5 @@
 import { claudeDraftAsk, draftQuestions, mockDraftAsk, readSiteText } from "@/lib/checks/draft";
+import { capMessage } from "@/lib/checks/cap";
 import { DraftInput } from "@/lib/checks/general";
 import { underLimit } from "@/lib/db/rate-limit";
 import { serviceDb } from "@/lib/db/service";
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   if (!e.MOCK_ENGINES) {
     const ipHash = hashIp(clientIp(request.headers), e.IP_HASH_SALT);
     if (!(await underLimit(serviceDb(), ipHash, "draft", e.DRAFTS_PER_IP_PER_DAY, 24 * 60 * 60 * 1000))) {
-      return Response.json({ error: "You've drafted a lot of checks today. Please try again tomorrow." }, { status: 429 });
+      return Response.json({ ...capMessage(), code: "capped" }, { status: 429 });
     }
   }
   const draft = await draftQuestions(input, {

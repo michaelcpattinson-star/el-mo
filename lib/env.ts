@@ -159,3 +159,9 @@ export function env(): Env {
   cached ??= parseEnv(process.env);
   return cached;
 }
+
+/** Just the full-check sale settings, for pages that must render without the database settings. */
+export function fullCheckEnv() {
+  const cleaned = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== undefined && v.trim() !== ""));
+  return base.pick({ STRIPE_SECRET_KEY: true, STRIPE_WEBHOOK_SECRET: true, FULL_CHECK_PRICE_PENCE: true }).parse(cleaned);
+}

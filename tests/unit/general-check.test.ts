@@ -238,3 +238,15 @@ describe("startFreeCheck with a general spec", () => {
     expect(s.createFreeCheckRun).toHaveBeenCalledWith("b1", spec);
   });
 });
+
+describe("cap message", () => {
+  it("speaks as Michael and gives his email when it is set", async () => {
+    const { capMessage } = await import("@/lib/checks/cap");
+    const before = process.env.CONTACT_EMAIL;
+    process.env.CONTACT_EMAIL = "hello@example.com";
+    expect(capMessage()).toEqual({ error: "I've set a cap on this. If you're keen, email me at hello@example.com.", contactEmail: "hello@example.com" });
+    delete process.env.CONTACT_EMAIL;
+    expect(capMessage()).toEqual({ error: "I've set a cap on this. If you're keen, try again tomorrow.", contactEmail: null });
+    if (before !== undefined) process.env.CONTACT_EMAIL = before;
+  });
+});

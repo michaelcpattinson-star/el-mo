@@ -9,6 +9,7 @@ import { serviceDb } from "@/lib/db/service";
 import { env } from "@/lib/env";
 import { clientIp, hashIp } from "@/lib/request";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { capMessage } from "@/lib/checks/cap";
 
 const STATUS = { bot_check_failed: 403, rate_limited: 429, busy: 503 } as const;
 
@@ -66,7 +67,9 @@ export async function POST(request: Request) {
       const day = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
       await inngest.send({ id: `budget-${day}`, name: BUDGET_HIT, data: { day } }).catch((err) => console.error("budget alert failed", err));
     }
-    return Response.json({ error: result.message, code: result.code }, { status: STATUS[result.code] });
+    // Hitting a spending cap gets Michael's own note, not an error.
+    const body = result.code === "bot_check_failed" ? { error: result.message } : capMessage();
+    return Response.json({ ...body, code: result.code }, { status: STATUS[result.code] });
   }
   await track("check_started", result.runId, { cached: result.cached, kind: input.kind, engine: input.engine });
   return Response.json({ runId: result.runId, cached: result.cached });
