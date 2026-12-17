@@ -5,11 +5,21 @@ import type { CheckResult } from "@/lib/checks/result";
 import { ENGINE_IDS, ENGINE_LABELS as LABELS } from "@/lib/engines/types";
 import { naturalList } from "@/lib/text";
 import { EmailGate } from "./email-gate";
+import { GeneralCheckResults } from "./general-check-results";
 
 const POLL_MS = 2000;
 const GIVE_UP_MS = 4 * 60 * 1000;
 
-export function CheckResults({ runId, showEmailGate = true }: { runId: string; showEmailGate?: boolean }) {
+export function CheckResults({
+  runId,
+  showEmailGate = true,
+  contactEmail = null,
+}: {
+  runId: string;
+  showEmailGate?: boolean;
+  /** Shown on general checks as "email us for the full report". */
+  contactEmail?: string | null;
+}) {
   const [result, setResult] = useState<CheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -50,9 +60,18 @@ export function CheckResults({ runId, showEmailGate = true }: { runId: string; s
     return error ? <Alert>{error}</Alert> : <p className="text-muted-foreground">Loading…</p>;
   }
 
+  if (result.kind) {
+    return (
+      <>
+        <GeneralCheckResults result={result} contactEmail={contactEmail} />
+        {error && <Alert>{error}</Alert>}
+      </>
+    );
+  }
+
   const { business, summary } = result;
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-3xl space-y-8">
       <header>
         <p className="font-mono text-xs text-muted-foreground">AI visibility check</p>
         <h1 className="text-3xl sm:text-4xl">

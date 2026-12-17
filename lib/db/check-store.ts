@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { CheckStore } from "@/lib/checks/start";
 import type { CheckResult, ResultAnswerRow } from "@/lib/checks/result";
 import { activeEngines } from "@/lib/engines";
+import { ENGINE_IDS } from "@/lib/engines/types";
+import { KINDS, MARKET_CODES, type MarketCode, placeLabel } from "@/lib/checks/general";
 import { env } from "@/lib/env";
 import { must } from "./service";
 
@@ -18,7 +20,7 @@ export function createCheckStore(db: SupabaseClient): CheckStore {
       const rows = must(await db.from("run").select("api_cost_pence").eq("type", "free_check").gte("created_at", since.toISOString()), "spend");
       return (rows ?? []).reduce((sum: number, r: { api_cost_pence: number }) => sum + r.api_cost_pence, 0);
     },
-    async upsertBusiness(b) {
+    async upsertBusiness(b, vertical) {
       const row = must(
         await db
           .from("business")
@@ -35,6 +37,7 @@ export function createCheckStore(db: SupabaseClient): CheckStore {
               review_count: b.reviewCount,
               lat: b.lat,
               lng: b.lng,
+              ...(vertical ? { vertical } : {}),
             },
             { onConflict: "place_id" },
           )
@@ -45,13 +48,11 @@ export function createCheckStore(db: SupabaseClient): CheckStore {
       if (!row) throw new Error("upsert business: no row");
       return row.id as string;
     },
-    async findRecentFreeCheck(businessId, since) {
+    async findRecentFreeCheck(businessId, since, key) {
+      let q = db.from("run").select("id").eq("business_id", businessId).eq("type", "free_check");
+      q = key ? q.eq("check_key", key) : q.is("check_key", null);
       const row = must(
-        await db
-          .from("run")
-          .select("id")
-          .eq("business_id", businessId)
-          .eq("type", "free_check")
+        await q
           .in("status", ["queued", "running", "completed", "partial"])
           .gte("created_at", since.toISOString())
           .order("created_at", { ascending: false })
@@ -61,8 +62,14 @@ export function createCheckStore(db: SupabaseClient): CheckStore {
       );
       return (row?.id as string | undefined) ?? null;
     },
-    async createFreeCheckRun(businessId) {
-      const row = must(await db.from("run").insert({ business_id: businessId, type: "free_check" }).select("id").single(), "create run");
+    async createFreeCheckRun(businessId, spec) {
+      const extra = spec
+        ? { questions: spec.questions, engines: spec.engines, check_profile: spec.profile, check_key: spec.key }
+        : {};
+      const row = must(
+        await db.from("run").insert({ business_id: businessId, type: "free_check", ...extra }).select("id").single(),
+        "create run",
+      );
       if (!row) throw new Error("create run: no row");
       return row.id as string;
     },
@@ -77,9 +84,16 @@ const RunRow = z.object({
   type: z.string(),
   status: z.enum(["queued", "running", "completed", "partial", "failed"]),
   business: z.object({ name: z.string(), town: z.string(), vertical: z.string() }),
+  questions: z.array(z.object({ text: z.string(), own: z.boolean().default(false) })).nullable().default(null),
+  engines: z.array(z.enum(ENGINE_IDS)).nullable().default(null),
+  check_profile: z
+    .object({ kind: z.enum(KINDS), market: z.enum(MARKET_CODES as [MarketCode, ...MarketCode[]]) })
+    .loose()
+    .nullable()
+    .default(null),
 });
 const AnswerRow = z.object({
-  engine: z.enum(["openai", "gemini", "perplexity"]),
+  engine: z.enum(ENGINE_IDS),
   prompt_text: z.string(),
   status: z.enum(["ok", "error", "refused"]),
   raw_text: z.string().nullable(),
@@ -89,14 +103,18 @@ const AnswerRow = z.object({
 /** Load what the free-check results page needs. Returns null for unknown or non-free-check runs. */
 export async function loadCheckRun(db: SupabaseClient, runId: string) {
   const runRaw = must(
-    await db.from("run").select("id, type, status, business:business_id (name, town, vertical)").eq("id", runId).maybeSingle(),
+    await db.from("run").select("id, type, status, questions, engines, check_profile, business:business_id (name, town, vertical)").eq("id", runId).maybeSingle(),
     "load run",
   );
   if (!runRaw) return null;
   const run = RunRow.parse(runRaw);
   if (run.type !== "free_check") return null;
+  const profile = run.check_profile;
+  const general = run.questions && run.questions.length > 0 && profile;
 
-  const promptCount = await db
+  const promptCount = general
+    ? { count: 0, error: null }
+    : await db
     .from("prompt")
     .select("id", { count: "exact", head: true })
     .is("client_id", null)
@@ -118,6 +136,18 @@ export async function loadCheckRun(db: SupabaseClient, runId: string) {
     rawText: a.raw_text,
     mentions: a.mention.map((m) => ({ entityName: m.entity_name, position: m.position, isTarget: m.is_target })),
   }));
+  if (general) {
+    return {
+      runId: run.id,
+      status: run.status as CheckResult["status"],
+      business: { name: run.business.name, town: placeLabel(profile.kind, run.business.town, profile.market as MarketCode) },
+      promptsPerEngine: run.questions!.length,
+      answers: rows,
+      engines: run.engines ?? activeEngines(env()),
+      kind: profile.kind,
+      questions: run.questions,
+    };
+  }
   return {
     runId: run.id,
     status: run.status as CheckResult["status"],

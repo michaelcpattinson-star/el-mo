@@ -12,10 +12,21 @@ export const ENGINE_LABELS: Record<EngineId, string> = {
   grok: "Grok",
 };
 
+/** Countries we can ask from. */
+export type CountryCode = "GB" | "US" | "IE" | "AU" | "CA";
+
+const TIMEZONES: Record<CountryCode, string> = {
+  GB: "Europe/London",
+  US: "America/New_York",
+  IE: "Europe/Dublin",
+  AU: "Australia/Sydney",
+  CA: "America/Toronto",
+};
+
 export interface AskLocation {
   /** Local mode asks as someone in this town. Brand mode leaves it out and asks nationally. */
   town?: string;
-  country: "GB";
+  country: CountryCode;
 }
 
 /**
@@ -84,9 +95,10 @@ export function kindFromStatus(status: number): EngineErrorKind {
 
 /** Web search user_location for OpenAI and Anthropic: the town when there is one, else just the country. */
 export function searchLocation(loc: AskLocation) {
+  const timezone = TIMEZONES[loc.country];
   return loc.town
-    ? { type: "approximate" as const, country: loc.country, city: loc.town, timezone: "Europe/London" }
-    : { type: "approximate" as const, country: loc.country, timezone: "Europe/London" };
+    ? { type: "approximate" as const, country: loc.country, city: loc.town, timezone }
+    : { type: "approximate" as const, country: loc.country, timezone };
 }
 
 /** fetch with a timeout that throws EngineError on failure. */

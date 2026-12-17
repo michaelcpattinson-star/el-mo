@@ -1,6 +1,7 @@
 import { normalise } from "@/lib/analysis/match";
 import { summarise, summariseByEngine, topCompetitors, type ScoredAnswer, type ScoreSummary } from "@/lib/analysis/score";
 import { ENGINE_IDS, ENGINE_LABELS, type EngineId } from "@/lib/engines/types";
+import type { CheckKind } from "./general";
 
 export { ENGINE_LABELS };
 
@@ -12,8 +13,24 @@ export interface ResultAnswerRow {
   mentions: { entityName: string; position: number; isTarget: boolean }[];
 }
 
+/** One question of a general free check, with what the assistant did with it. */
+export interface QuestionResult {
+  text: string;
+  /** The buyer's own question: shown, but not in the score. */
+  own: boolean;
+  status: "pending" | "ok" | "error" | "refused";
+  /** Position the business was named at, or null when it wasn't. */
+  position: number | null;
+  /** Up to three others named, in order. */
+  others: string[];
+}
+
 export interface CheckResult {
   runId: string;
+  /** General checks only: which kind of business. Null for clinic checks. */
+  kind: CheckKind | null;
+  /** General checks only: every question in the order asked, with the result so far. */
+  questions: QuestionResult[];
   status: "queued" | "running" | "completed" | "partial" | "failed";
   done: boolean;
   business: { name: string; town: string };
@@ -35,8 +52,13 @@ export function buildCheckResult(input: {
   answers: ResultAnswerRow[];
   /** Engines this run asks. Engines that already answered are always included. Defaults to all. */
   engines?: readonly EngineId[];
+  kind?: CheckKind | null;
+  /** General checks: the run's own questions. Own questions are shown but kept out of the score. */
+  questions?: { text: string; own: boolean }[] | null;
 }): CheckResult {
-  const { answers } = input;
+  const own = new Set((input.questions ?? []).filter((q) => q.own).map((q) => q.text));
+  // Own questions never count towards the score, competitors or the quoted answer.
+  const answers = input.answers.filter((a) => !own.has(a.promptText));
   const scored: ScoredAnswer[] = answers.map((a) => {
     const target = a.mentions.find((m) => m.isTarget);
     return {
@@ -47,11 +69,12 @@ export function buildCheckResult(input: {
     };
   });
 
-  const asked = new Set<EngineId>([...(input.engines ?? ENGINE_IDS), ...answers.map((a) => a.engine)]);
+  const asked = new Set<EngineId>([...(input.engines ?? ENGINE_IDS), ...input.answers.map((a) => a.engine)]);
   const runEngines = ENGINE_IDS.filter((e) => asked.has(e));
   const progress = Object.fromEntries(
     runEngines.map((e) => {
-      const mine = answers.filter((a) => a.engine === e);
+      // Progress counts every question asked, own ones included.
+      const mine = input.answers.filter((a) => a.engine === e);
       return [e, { answered: mine.filter((a) => a.status !== "error").length, failed: mine.filter((a) => a.status === "error").length, total: input.promptsPerEngine }];
     }),
   ) as CheckResult["progress"];
@@ -71,8 +94,23 @@ export function buildCheckResult(input: {
     ? runEngines.filter((e) => progress[e]!.failed > 0 && progress[e]!.answered === 0)
     : [];
 
+  const questions: QuestionResult[] = (input.questions ?? []).map((q) => {
+    const a = input.answers.find((x) => x.promptText === q.text);
+    if (!a) return { text: q.text, own: q.own, status: "pending", position: null, others: [] };
+    const you = a.mentions.find((m) => m.isTarget);
+    return {
+      text: q.text,
+      own: q.own,
+      status: a.status,
+      position: you ? you.position : null,
+      others: a.mentions.filter((m) => !m.isTarget).sort((x, y) => x.position - y.position).map((m) => m.entityName).slice(0, 3),
+    };
+  });
+
   return {
     runId: input.runId,
+    kind: input.kind ?? null,
+    questions,
     status: input.status,
     done,
     business: input.business,

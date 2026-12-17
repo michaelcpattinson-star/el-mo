@@ -35,10 +35,16 @@ export const runExecute = inngest.createFunction(
     await step.run("mark-running", () => repo.markRunning(runId));
 
     const engines = getEngines(e);
-    const extractor = e.MOCK_ENGINES ? createHeuristicExtractor() : createClaudeExtractor({ model: e.ANALYSIS_MODEL });
+    const extractor = e.MOCK_ENGINES
+      ? createHeuristicExtractor()
+      : createClaudeExtractor({ model: e.ANALYSIS_MODEL, kind: loaded.answerKind });
     const costOf = (engine: EngineId) => engineCostPence(e, engine);
-    const target = { name: loaded.business.name, town: loaded.business.town, website: loaded.business.website };
-    const tasks = buildTasks(loaded.prompts, activeEngines(e));
+    const local = loaded.answerKind === "local";
+    const target = { name: loaded.business.name, town: local ? loaded.business.town : "", website: loaded.business.website };
+    // A run can name its engines (the general free check asks one); only those that are active count.
+    const active = activeEngines(e);
+    const runEngines = loaded.engines ? loaded.engines.filter((x) => active.includes(x)) : active;
+    const tasks = buildTasks(loaded.prompts, runEngines);
 
     const records: AnswerRecord[] = [];
     let spent = 0;
@@ -47,7 +53,7 @@ export const runExecute = inngest.createFunction(
       const results = await Promise.all(
         batch.map((task, i) =>
           step.run(`ask-${b}-${i}-${task.engine}`, async () => {
-            const record = await askAndAnalyse(task, { town: loaded.business.town }, {
+            const record = await askAndAnalyse(task, loaded.location, {
               engines,
               extractor,
               target,

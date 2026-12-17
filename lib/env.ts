@@ -73,6 +73,8 @@ const base = z.object({
   FREE_CHECKS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(3),
   /** Google Places lookups cost money, so cap them per IP too (several tries per check are normal). */
   PLACES_SEARCHES_PER_IP_PER_DAY: z.coerce.number().int().positive().default(20),
+  /** Question drafts for the general free check (reads the website, asks Haiku: under 1p each). */
+  DRAFTS_PER_IP_PER_DAY: z.coerce.number().int().positive().default(20),
   FREE_CHECK_CACHE_DAYS: z.coerce.number().int().positive().default(7),
 
   /** Stripe. Without these the payment link and webhook are switched off. */

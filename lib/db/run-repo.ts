@@ -1,8 +1,11 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { ENGINE_IDS } from "@/lib/engines/types";
+import { KINDS, MARKET_CODES } from "@/lib/checks/general";
 import { renderPrompt } from "@/lib/runs/execute";
 import type { LoadedRun, RunRepo } from "@/lib/runs/repo";
+import type { AskLocation } from "@/lib/engines/types";
 import { must } from "./service";
 
 const RunRow = z.object({
@@ -16,6 +19,13 @@ const RunRow = z.object({
     website: z.string().nullable(),
     vertical: z.string(),
   }),
+  questions: z.array(z.object({ text: z.string(), own: z.boolean().default(false) })).nullable().default(null),
+  engines: z.array(z.enum(ENGINE_IDS)).nullable().default(null),
+  check_profile: z
+    .object({ kind: z.enum(KINDS), market: z.enum(MARKET_CODES as [string, ...string[]]) })
+    .loose()
+    .nullable()
+    .default(null),
 });
 const PromptRow = z.object({ id: z.string(), template_text: z.string() });
 
@@ -23,12 +33,28 @@ export function createRunRepo(db: SupabaseClient): RunRepo {
   return {
     async loadRun(runId): Promise<LoadedRun | null> {
       const row = must(
-        await db.from("run").select("id, type, status, business:business_id (id, name, town, website, vertical)").eq("id", runId).maybeSingle(),
+        await db.from("run").select("id, type, status, questions, engines, check_profile, business:business_id (id, name, town, website, vertical)").eq("id", runId).maybeSingle(),
         "load run",
       );
       if (!row) return null;
       const run = RunRow.parse(row);
       const b = run.business;
+
+      const profile = run.check_profile;
+      const national = profile !== null && profile.kind !== "local";
+      const shared = {
+        run: { id: run.id, type: run.type, status: run.status },
+        business: b,
+        engines: run.engines ?? undefined,
+        location: national
+          ? { country: profile.market as AskLocation["country"] }
+          : { town: b.town, country: (profile?.market ?? "GB") as AskLocation["country"] },
+        answerKind: national ? ("brand" as const) : ("local" as const),
+      };
+      // A general free check carries its own questions.
+      if (run.questions && run.questions.length > 0) {
+        return { ...shared, prompts: run.questions.map((q) => ({ id: null, text: q.text })) };
+      }
 
       let templates: z.infer<typeof PromptRow>[] = [];
       if (run.type !== "free_check") {
@@ -57,8 +83,7 @@ export function createRunRepo(db: SupabaseClient): RunRepo {
         );
       }
       return {
-        run: { id: run.id, type: run.type, status: run.status },
-        business: b,
+        ...shared,
         prompts: templates.map((t) => ({ id: t.id, text: renderPrompt(t.template_text, b.town) })),
       };
     },

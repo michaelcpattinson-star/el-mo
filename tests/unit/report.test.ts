@@ -5,7 +5,7 @@ import type { AuditResult } from "@/lib/audit/types";
 vi.mock("server-only", () => ({}));
 
 const result: CheckResult = {
-  runId: "r", status: "completed", done: true, business: { name: "Smile <Dental>", town: "Harrogate" },
+  runId: "r", kind: null, questions: [], status: "completed", done: true, business: { name: "Smile <Dental>", town: "Harrogate" },
   progress: { openai: { answered: 10, failed: 0, total: 10 }, gemini: { answered: 10, failed: 0, total: 10 }, perplexity: { answered: 10, failed: 0, total: 10 } },
   summary: { score: 23.3, mentionRate: 0.2, answersOk: 30, answersTotal: 30, mentionedIn: 6 },
   byEngine: { openai: { score: 30, mentionRate: 0.3, answersOk: 10, answersTotal: 10, mentionedIn: 3 } },

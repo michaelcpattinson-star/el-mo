@@ -1,5 +1,7 @@
 import { z } from "zod";
+import type { EngineId } from "@/lib/engines/types";
 import type { PlaceCandidate } from "@/lib/places";
+import type { CheckProfile, CheckQuestion } from "./general";
 
 export const SERVICE_TYPES = ["dental", "aesthetics", "dental_and_aesthetics"] as const;
 
@@ -22,12 +24,22 @@ export const StartCheckInput = z.object({
 });
 export type StartCheckInput = z.infer<typeof StartCheckInput>;
 
+/** How a general (any business) free check is asked. Clinic checks leave it out and use templates. */
+export interface FreeCheckSpec {
+  questions: CheckQuestion[];
+  engines: EngineId[];
+  profile: CheckProfile;
+  /** Runs with the same key ask the same thing, so a recent one is reused. */
+  key: string;
+}
+
 export interface CheckStore {
   countRequestsSince(ipHash: string, since: Date): Promise<number>;
   freeCheckSpendSince(since: Date): Promise<number>;
-  upsertBusiness(b: PlaceCandidate): Promise<string>;
-  findRecentFreeCheck(businessId: string, since: Date): Promise<string | null>;
-  createFreeCheckRun(businessId: string): Promise<string>;
+  upsertBusiness(b: PlaceCandidate, vertical?: string): Promise<string>;
+  /** With a key, only runs asked the same way count. */
+  findRecentFreeCheck(businessId: string, since: Date, key?: string): Promise<string | null>;
+  createFreeCheckRun(businessId: string, spec?: FreeCheckSpec): Promise<string>;
   recordRequest(ipHash: string, businessId: string, runId: string): Promise<void>;
 }
 
@@ -47,8 +59,14 @@ export type StartCheckResult =
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Start a free check, or reuse a recent one for the same business. */
-export async function startFreeCheck(input: StartCheckInput, deps: StartCheckDeps): Promise<StartCheckResult> {
+/**
+ * Start a free check, or reuse a recent one for the same business. Clinic checks pass the Google
+ * Places business only; general checks also pass their vertical and spec (questions, assistant).
+ */
+export async function startFreeCheck(
+  input: { business: PlaceCandidate; vertical?: string; spec?: FreeCheckSpec },
+  deps: StartCheckDeps,
+): Promise<StartCheckResult> {
   if (!(await deps.verifyHuman())) {
     return { ok: false, code: "bot_check_failed", message: "We couldn't confirm you're human. Please try again." };
   }
@@ -57,9 +75,9 @@ export async function startFreeCheck(input: StartCheckInput, deps: StartCheckDep
     return { ok: false, code: "rate_limited", message: "You've run the maximum number of free checks today. Please try again tomorrow." };
   }
 
-  const businessId = await deps.store.upsertBusiness(input.business);
+  const businessId = await deps.store.upsertBusiness(input.business, input.vertical);
   const cacheFrom = new Date(deps.now.getTime() - deps.limits.cacheDays * DAY);
-  const cached = await deps.store.findRecentFreeCheck(businessId, cacheFrom);
+  const cached = await deps.store.findRecentFreeCheck(businessId, cacheFrom, input.spec?.key);
   if (cached) {
     await deps.store.recordRequest(deps.ipHash, businessId, cached);
     return { ok: true, runId: cached, cached: true };
@@ -71,7 +89,7 @@ export async function startFreeCheck(input: StartCheckInput, deps: StartCheckDep
     return { ok: false, code: "busy", message: "We're very busy today. Leave your email and we'll send your results tomorrow." };
   }
 
-  const runId = await deps.store.createFreeCheckRun(businessId);
+  const runId = await deps.store.createFreeCheckRun(businessId, input.spec);
   await deps.store.recordRequest(deps.ipHash, businessId, runId);
   await deps.sendRunRequested(runId);
   return { ok: true, runId, cached: false };

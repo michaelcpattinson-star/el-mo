@@ -100,7 +100,11 @@ export async function askWithRetry(
  * Ask one engine one question and analyse the answer. Never throws: every failure becomes a record
  * with status error/refused so the run can finish and failures are never scored as "not mentioned".
  */
-export async function askAndAnalyse(task: Task, loc: { town: string }, deps: AskDeps): Promise<AnswerRecord> {
+export async function askAndAnalyse(
+  task: Task,
+  loc: { town?: string; country?: AskLocation["country"] },
+  deps: AskDeps,
+): Promise<AnswerRecord> {
   const engine = deps.engines[task.engine];
   const maxAttempts = deps.maxAttempts ?? 3;
   const sleep = deps.sleep ?? defaultSleep;
@@ -122,7 +126,7 @@ export async function askAndAnalyse(task: Task, loc: { town: string }, deps: Ask
   const asked = await askWithRetry(
     engine,
     task.promptText,
-    { town: loc.town, country: "GB" },
+    loc.town ? { town: loc.town, country: loc.country ?? "GB" } : { country: loc.country ?? "GB" },
     deps.mock ? { businessName: deps.target.name } : undefined,
     { maxAttempts, sleep },
   );
