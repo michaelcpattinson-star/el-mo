@@ -34,19 +34,34 @@ const base = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
   // Engine models and estimated cost per call (pence). Prices change: check before launch.
-  OPENAI_MODEL: z.string().default("gpt-6.2-astra"),
+  /** gpt-6.1-terra: about a quarter of gpt-6.2-astra's cost per answer, and what the baselines use. */
+  OPENAI_MODEL: z.string().default("gpt-6.1-terra"),
   GEMINI_MODEL: z.string().default("gemini-3.8-flash"),
   ANALYSIS_MODEL: z.string().default("claude-haiku-5-5"),
   /** Writes each client's monthly fix drafts. */
   DRAFT_MODEL: z.string().default("claude-sonnet-5-5"),
   /** The Claude model asked as a patient would ask the Claude app. */
-  CLAUDE_MODEL: z.string().default("claude-sonnet-5-5"),
-  GROK_MODEL: z.string().default("grok-4.7"),
-  OPENAI_COST_PENCE: z.coerce.number().nonnegative().default(2),
-  GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  CLAUDE_MODEL: z.string().default("claude-haiku-5-5"),
+  /** Grok 4.3 costs about 40% less per token than 4.7. */
+  GROK_MODEL: z.string().default("grok-4.3"),
+  /**
+   * Search settings. Web pages read while searching are billed as input and are most of the cost
+   * of an answer, so fewer searches and less search context are the main savings.
+   */
+  OPENAI_SEARCH_CONTEXT: z.enum(["low", "medium", "high"]).default("low"),
+  OPENAI_MAX_SEARCHES: z.coerce.number().int().positive().default(2),
+  CLAUDE_MAX_SEARCHES: z.coerce.number().int().positive().default(2),
+  /**
+   * Fallback cost per call in pence, used for budgets before a call and when a response carries
+   * no usage. Measured costs (lib/engines/pricing.ts) replace them after each call.
+   */
+  OPENAI_COST_PENCE: z.coerce.number().nonnegative().default(3),
+  GEMINI_COST_PENCE: z.coerce.number().nonnegative().default(1.5),
   PERPLEXITY_COST_PENCE: z.coerce.number().nonnegative().default(1),
-  CLAUDE_COST_PENCE: z.coerce.number().nonnegative().default(3),
-  GROK_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  CLAUDE_COST_PENCE: z.coerce.number().nonnegative().default(2),
+  GROK_COST_PENCE: z.coerce.number().nonnegative().default(10),
+  /** Pounds per US dollar, to turn providers' dollar prices into pence. */
+  USD_TO_GBP: z.coerce.number().positive().default(0.75),
 
   APP_URL: z.url().default("http://localhost:3000"),
   EMAIL_FROM: z.string().default("AskedFor <reports@example.com>"),
@@ -112,6 +127,10 @@ export const engineEnvSchema = base.pick({
   PERPLEXITY_COST_PENCE: true,
   CLAUDE_COST_PENCE: true,
   GROK_COST_PENCE: true,
+  OPENAI_SEARCH_CONTEXT: true,
+  OPENAI_MAX_SEARCHES: true,
+  CLAUDE_MAX_SEARCHES: true,
+  USD_TO_GBP: true,
 });
 export type EngineEnv = z.infer<typeof engineEnvSchema>;
 

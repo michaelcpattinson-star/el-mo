@@ -2,7 +2,8 @@
   "brand": { "name": "Appointedd", "website": "https://www.appointedd.com", "aliases": [] },
   "category": "Online appointment booking software for retail, multi-location and enterprise businesses",
   "country": "GB",
-  "samples": 3,
+  "samples": 2,
+  "engineSamples": { "claude": 1, "grok": 1 },
   "engines": ["openai", "gemini", "perplexity", "claude", "grok"],
   "killTest": { "engines": ["openai", "gemini", "perplexity"], "targetShare": 0.4, "byMonth": 6 },
   "competitors": [
@@ -86,6 +87,7 @@
       "id": "broad",
       "label": "Broad booking software questions",
       "scored": false,
+      "samples": 1,
       "questions": [
         "What's the best appointment booking software?",
         "I need an appointment system for my business. What should I use?",
@@ -97,6 +99,7 @@
       "id": "facts",
       "label": "What AI says about Appointedd",
       "scored": false,
+      "samples": 1,
       "kind": "brand_facts",
       "questions": [
         "What is Appointedd and who is it for?",

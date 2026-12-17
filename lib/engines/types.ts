@@ -1,3 +1,5 @@
+import type { Usage } from "./pricing";
+
 export const ENGINE_IDS = ["openai", "gemini", "perplexity", "claude", "grok"] as const;
 export type EngineId = (typeof ENGINE_IDS)[number];
 
@@ -39,8 +41,12 @@ export interface EngineAnswer {
   /** Web searches the engine ran before answering, when its API reports them. */
   searchQueries?: string[];
   model: string;
-  /** Estimated cost of the call in pence (GBP). */
+  /** Cost of the call in pence (GBP): measured from `usage` when we have it, else the flat estimate. */
   costPence: number;
+  /** Tokens and searches the provider billed, when its response says. */
+  usage?: Usage;
+  /** True when costPence was worked out from `usage`, false when it is the flat estimate. */
+  costMeasured?: boolean;
 }
 
 export interface EngineAdapter {
@@ -151,4 +157,18 @@ export function responsesApiQueries(output: { type: string; action?: unknown }[]
         return [a.query, ...(Array.isArray(a.queries) ? a.queries : [])];
       }),
   );
+}
+
+/** Usage from a Responses-API style body (OpenAI and xAI): token counts plus one search per web_search_call item. */
+export function responsesApiUsage(json: unknown, output: { type: string }[]): Usage | undefined {
+  const u = (json as { usage?: { input_tokens?: unknown; output_tokens?: unknown; input_tokens_details?: { cached_tokens?: unknown } } })
+    .usage;
+  if (!u || typeof u.input_tokens !== "number" || typeof u.output_tokens !== "number") return undefined;
+  const cached = typeof u.input_tokens_details?.cached_tokens === "number" ? u.input_tokens_details.cached_tokens : 0;
+  return {
+    inputTokens: u.input_tokens - cached,
+    cachedInputTokens: cached,
+    outputTokens: u.output_tokens,
+    searches: output.filter((o) => o.type === "web_search_call").length,
+  };
 }

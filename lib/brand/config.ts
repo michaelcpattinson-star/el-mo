@@ -29,6 +29,8 @@ const QuestionSet = z.object({
    */
   kind: z.enum(["recommendation", "brand_facts"]).default("recommendation"),
   questions: z.array(z.string().min(5)).min(1),
+  /** Most times to ask this set's questions on any engine, e.g. 1 for brand-fact questions. */
+  samples: z.number().int().min(1).max(20).optional(),
 });
 
 export const BrandConfigSchema = z
@@ -42,6 +44,11 @@ export const BrandConfigSchema = z
     /** How many times each question is asked on each engine. Answers vary run to run, so 3 or more. */
     samples: z.number().int().min(1).max(20).default(3),
     engines: z.array(z.enum(ENGINE_IDS)).optional(),
+    /**
+     * Times to ask on particular engines instead of `samples`, e.g. { "grok": 1, "claude": 1 } to
+     * spend less on the engines that cost most or matter least.
+     */
+    engineSamples: z.partialRecord(z.enum(ENGINE_IDS), z.number().int().min(1).max(20)).optional(),
     /** The agreed success measure: share of answers on the scored sets, on these engines. */
     killTest: z
       .object({
@@ -69,4 +76,10 @@ export function parseBrandConfig(json: unknown): BrandConfig {
     throw new Error(`Invalid brand config:\n${lines.join("\n")}`);
   }
   return r.data;
+}
+
+/** How many times one set is asked on one engine. */
+export function samplesFor(config: BrandConfig, set: BrandQuestionSet, engine: (typeof ENGINE_IDS)[number]): number {
+  const n = config.engineSamples?.[engine] ?? config.samples;
+  return Math.min(n, set.samples ?? n);
 }

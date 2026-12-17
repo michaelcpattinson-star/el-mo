@@ -5,6 +5,7 @@ import { createGrokAdapter } from "./grok";
 import { createMockAdapter } from "./mock";
 import { createOpenAIAdapter } from "./openai";
 import { createPerplexityAdapter } from "./perplexity";
+import { usageCostPence } from "./pricing";
 import { ENGINE_IDS, type EngineAdapter, type EngineId } from "./types";
 
 export * from "./types";
@@ -50,7 +51,13 @@ export function getEngines(env: EngineEnv, only?: EngineId[]): Partial<Record<En
   }
   const all: Record<EngineId, () => EngineAdapter> = {
     openai: () =>
-      createOpenAIAdapter({ apiKey: env.OPENAI_API_KEY!, model: env.OPENAI_MODEL, costPence: env.OPENAI_COST_PENCE }),
+      createOpenAIAdapter({
+        apiKey: env.OPENAI_API_KEY!,
+        model: env.OPENAI_MODEL,
+        costPence: env.OPENAI_COST_PENCE,
+        searchContextSize: env.OPENAI_SEARCH_CONTEXT,
+        maxSearches: env.OPENAI_MAX_SEARCHES,
+      }),
     gemini: () =>
       createGeminiAdapter({ apiKey: env.GEMINI_API_KEY!, model: env.GEMINI_MODEL, costPence: env.GEMINI_COST_PENCE }),
     perplexity: () =>
@@ -60,8 +67,24 @@ export function getEngines(env: EngineEnv, only?: EngineId[]): Partial<Record<En
         apiKey: env.ANTHROPIC_API_KEY!,
         model: env.CLAUDE_MODEL,
         costPence: env.CLAUDE_COST_PENCE,
+        maxSearches: env.CLAUDE_MAX_SEARCHES,
       }),
     grok: () => createGrokAdapter({ apiKey: env.XAI_API_KEY!, model: env.GROK_MODEL, costPence: env.GROK_COST_PENCE }),
   };
-  return Object.fromEntries((only ?? activeEngines(env)).map((e) => [e, all[e]()]));
+  return Object.fromEntries((only ?? activeEngines(env)).map((e) => [e, withMeasuredCost(all[e](), env.USD_TO_GBP)]));
+}
+
+/**
+ * Replace an adapter's flat cost estimate with the cost worked out from the usage its provider
+ * reported. Answers without usage, or from a model missing from the price list, keep the estimate.
+ */
+export function withMeasuredCost(adapter: EngineAdapter, usdToGbp: number): EngineAdapter {
+  return {
+    id: adapter.id,
+    async ask(prompt, loc, meta) {
+      const a = await adapter.ask(prompt, loc, meta);
+      const measured = a.usage ? usageCostPence(adapter.id, a.model, a.usage, usdToGbp) : null;
+      return measured === null ? { ...a, costMeasured: false } : { ...a, costPence: measured, costMeasured: true };
+    },
+  };
 }
