@@ -23,10 +23,14 @@ export interface QuestionResult {
   position: number | null;
   /** Up to three others named, in order. */
   others: string[];
+  /** What each assistant asked did with this question (paid full checks ask several). */
+  byEngine: Partial<Record<EngineId, { status: "ok" | "error" | "refused"; position: number | null; others: string[] }>>;
 }
 
 export interface CheckResult {
   runId: string;
+  /** A paid full check (every assistant) rather than the free one. */
+  paid: boolean;
   /** General checks only: which kind of business. Null for clinic checks. */
   kind: CheckKind | null;
   /** General checks only: every question in the order asked, with the result so far. */
@@ -55,6 +59,7 @@ export function buildCheckResult(input: {
   kind?: CheckKind | null;
   /** General checks: the run's own questions. Own questions are shown but kept out of the score. */
   questions?: { text: string; own: boolean }[] | null;
+  paid?: boolean;
 }): CheckResult {
   const own = new Set((input.questions ?? []).filter((q) => q.own).map((q) => q.text));
   // Own questions never count towards the score, competitors or the quoted answer.
@@ -81,7 +86,7 @@ export function buildCheckResult(input: {
 
   const done = input.status === "completed" || input.status === "partial" || input.status === "failed";
   const summary = answers.some((a) => a.status === "ok") ? summarise(scored) : null;
-  const competitors = topCompetitors(scored, (n) => normalise(n), 3).map(({ name, mentions }) => ({ name, mentions }));
+  const competitors = topCompetitors(scored, (n) => normalise(n), input.paid ? 10 : 3).map(({ name, mentions }) => ({ name, mentions }));
 
   // Quote an answer that names competitors but not the business: that is the "ouch" moment.
   // Fall back to any answer that names the business.
@@ -94,21 +99,24 @@ export function buildCheckResult(input: {
     ? runEngines.filter((e) => progress[e]!.failed > 0 && progress[e]!.answered === 0)
     : [];
 
-  const questions: QuestionResult[] = (input.questions ?? []).map((q) => {
-    const a = input.answers.find((x) => x.promptText === q.text);
-    if (!a) return { text: q.text, own: q.own, status: "pending", position: null, others: [] };
+  const read = (a: ResultAnswerRow) => {
     const you = a.mentions.find((m) => m.isTarget);
     return {
-      text: q.text,
-      own: q.own,
       status: a.status,
       position: you ? you.position : null,
       others: a.mentions.filter((m) => !m.isTarget).sort((x, y) => x.position - y.position).map((m) => m.entityName).slice(0, 3),
     };
+  };
+  const questions: QuestionResult[] = (input.questions ?? []).map((q) => {
+    const mine = input.answers.filter((x) => x.promptText === q.text);
+    const byEngine = Object.fromEntries(mine.map((a) => [a.engine, read(a)])) as QuestionResult["byEngine"];
+    if (mine.length === 0) return { text: q.text, own: q.own, status: "pending", position: null, others: [], byEngine };
+    return { text: q.text, own: q.own, ...read(mine[0]), byEngine };
   });
 
   return {
     runId: input.runId,
+    paid: input.paid ?? false,
     kind: input.kind ?? null,
     questions,
     status: input.status,

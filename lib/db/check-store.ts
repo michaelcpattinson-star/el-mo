@@ -100,7 +100,7 @@ const AnswerRow = z.object({
   mention: z.array(z.object({ entity_name: z.string(), position: z.number(), is_target: z.boolean() })),
 });
 
-/** Load what the free-check results page needs. Returns null for unknown or non-free-check runs. */
+/** Load what the check results page needs (free or paid full check). Returns null for any other run. */
 export async function loadCheckRun(db: SupabaseClient, runId: string) {
   const runRaw = must(
     await db.from("run").select("id, type, status, questions, engines, check_profile, business:business_id (name, town, vertical)").eq("id", runId).maybeSingle(),
@@ -108,7 +108,7 @@ export async function loadCheckRun(db: SupabaseClient, runId: string) {
   );
   if (!runRaw) return null;
   const run = RunRow.parse(runRaw);
-  if (run.type !== "free_check") return null;
+  if (run.type !== "free_check" && run.type !== "full_check") return null;
   const profile = run.check_profile;
   const general = run.questions && run.questions.length > 0 && profile;
 
@@ -146,6 +146,7 @@ export async function loadCheckRun(db: SupabaseClient, runId: string) {
       engines: run.engines ?? activeEngines(env()),
       kind: profile.kind,
       questions: run.questions,
+      paid: run.type === "full_check",
     };
   }
   return {

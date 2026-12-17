@@ -74,9 +74,10 @@ export const runExecute = inngest.createFunction(
       const type = loaded.run.type;
       const engines_ok = Object.values(outcome.byEngine).filter((s) => s && s.answersOk > 0).length;
       const common = { status: outcome.status, run_type: type, score: Math.round(outcome.overall.score), mention_rate: outcome.overall.mentionRate };
-      // Prospects are tracked by run id (the free-check funnel); clients by business id.
-      const who = type === "free_check" ? runId : loaded.business.id;
-      await track(type === "free_check" ? "check_completed" : "weekly_run_completed", who, { ...common, engines_ok });
+      // Prospects and buyers are tracked by run id (the check funnel); clients by business id.
+      const check = type === "free_check" || type === "full_check";
+      const who = check ? runId : loaded.business.id;
+      await track(check ? "check_completed" : "weekly_run_completed", who, { ...common, engines_ok });
       await track("api_cost_recorded", who, { run_type: type, status: outcome.status, cost_pence: outcome.costPence });
     });
     return { runId, status: outcome.status, score: outcome.overall.score, costPence: outcome.costPence };

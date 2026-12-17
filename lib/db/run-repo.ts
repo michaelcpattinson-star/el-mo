@@ -10,7 +10,7 @@ import { must } from "./service";
 
 const RunRow = z.object({
   id: z.string(),
-  type: z.enum(["free_check", "baseline", "weekly"]),
+  type: z.enum(["free_check", "full_check", "baseline", "weekly"]),
   status: z.string(),
   business: z.object({
     id: z.string(),

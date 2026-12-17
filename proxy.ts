@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
 /**
- * Refresh the Supabase session cookie and keep signed-out visitors out of /app and /admin.
+ * Refresh the Supabase session cookie and keep signed-out visitors out of /app, /admin and /account.
  * Role checks happen again on the server in each page (lib/supabase/server.ts).
  */
 export async function proxy(request: NextRequest) {
@@ -30,4 +30,4 @@ function toLogin(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/app/:path*", "/admin/:path*"] };
+export const config = { matcher: ["/app/:path*", "/admin/:path*", "/account/:path*"] };
